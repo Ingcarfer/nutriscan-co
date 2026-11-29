@@ -20,7 +20,7 @@ from functools import lru_cache
 from pyspark.sql import Column
 from pyspark.sql import functions as F
 
-from nutriscan.config import cargar_marcadores_nova
+from nutriscan.config import cargar_marcadores_nova, cargar_modificadores_nova
 
 # Un marcador debe empezar una palabra: no puede ir pegado a una letra o número
 # anterior (así "aroma" no se encuentra dentro de "paroma").
@@ -32,6 +32,14 @@ def patron_marcadores() -> str:
     """Una sola expresión regular con todos los marcadores: (?<!...)(?:m1|m2|...)."""
     todos = [m for grupo in cargar_marcadores_nova().values() for m in grupo]
     return _INICIO + "(?:" + "|".join(todos) + ")"
+
+
+@lru_cache
+def patron_borrado() -> str:
+    """Marcador completo + adjetivos que lo acompañan antes o después
+    ("natural flavor", "aroma natural", "artificial color")."""
+    mods = "(?:" + "|".join(cargar_modificadores_nova()) + ")[a-z]*"
+    return (rf"(?:{_INICIO}{mods}[\s,]+)?" + patron_marcadores() + rf"[a-z0-9]*(?:\s+{mods}(?![a-z0-9]))?")
 
 
 @lru_cache
@@ -62,10 +70,10 @@ def es_ultraprocesado_por_reglas(texto: str | None) -> bool | None:
 
 
 def quitar_marcadores(texto: str | None) -> str | None:
-    """Borra cada marcador junto con el resto de su palabra."""
+    """Borra cada marcador (palabra completa) y los adjetivos que lo acompañan."""
     if texto is None:
         return None
-    return re.sub(patron_marcadores() + r"[a-z0-9]*", " ", texto.lower())
+    return re.sub(patron_borrado(), " ", texto.lower())
 
 
 # ---------- Versiones Spark (misma expresión regular) ----------
@@ -76,4 +84,4 @@ def reglas_spark(col: str = "ingredientes_norm") -> Column:
 
 
 def quitar_marcadores_spark(col: str = "ingredientes_norm") -> Column:
-    return F.regexp_replace(F.lower(F.col(col)), patron_marcadores() + "[a-z0-9]*", " ")
+    return F.regexp_replace(F.lower(F.col(col)), patron_borrado(), " ")

@@ -205,8 +205,9 @@ with tabs[3]:
     st.altair_chart(lineas, use_container_width=True)
     st.markdown(
         "- Con texto limpio, la **regresión logística** supera a las reglas de marcadores NOVA.\n"
-        "- Con muchos errores, la ventaja se reduce; en Colombia, con el 50 % de las palabras dañadas, empatan.\n"
-        "- **Sin los marcadores**, la regresión sigue acertando (F1 macro de 0,906 global): aprende más que las reglas.")
+        "- Con muchos errores la ventaja desaparece: en la prueba global empatan y en Colombia ganan las reglas.\n"
+        "- **Sin los marcadores** de la lista, la regresión mantiene un F1 macro de 0,880 porque descubre "
+        "marcadores en otros idiomas que la lista no cubre (p. ej. *glucosestroop*, *guarkernmehl*).")
 
 # ---------------- 5. Segmentación ----------------
 with tabs[4]:

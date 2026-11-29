@@ -36,10 +36,24 @@ def test_quitar_marcadores_deja_solo_lo_demas():
 
 def test_spark_coincide_con_python():
     spark = crear_spark("test-reglas")
-    textos = [GASEOSA, ARROZ, GALLETA_EN, "galactosa natural", "leche entera, lactosa"]
+    textos = [GASEOSA, ARROZ, GALLETA_EN, "galactosa natural", "leche entera, lactosa",
+              "sugar, natural flavor, salt, artificial color, natural cheese", "小麦粉, 香料"]
     df = spark.createDataFrame([(t,) for t in textos], ["ingredientes_norm"])
     filas = df.select(reglas_spark().alias("r"), quitar_marcadores_spark().alias("q")).collect()
     for t, fila in zip(textos, filas):
         assert bool(fila["r"]) == es_ultraprocesado_por_reglas(t)
         assert fila["q"] == quitar_marcadores(t)
     spark.stop()
+
+
+def test_quitar_marcadores_borra_adjetivos_que_los_acompanan():
+    t = quitar_marcadores("sugar, natural flavor, salt, aroma natural, artificial color, natural cheese")
+    assert "natural" not in t.replace("natural cheese", "") and "artificial" not in t
+    assert "natural cheese" in t  # "natural" sin marcador al lado se conserva
+    assert "sugar" in t and "salt" in t
+
+
+def test_marcadores_en_otros_idiomas():
+    assert es_ultraprocesado_por_reglas("suiker, kleurstof e150") is True
+    assert es_ultraprocesado_por_reglas("farina, aromi naturali") is True
+    assert es_ultraprocesado_por_reglas("小麦粉, 香料") is True

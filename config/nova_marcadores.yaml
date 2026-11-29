@@ -34,6 +34,12 @@ marcadores:
     - "geschmacksverstarker"
     - "esaltatore di sapidita"
     - "glutamat"        # glutamato, glutamate
+    - "monosodi"        # monosodium glutamate, glutamato monosodico
+    - "aromi"           # it (aromi)
+    - "aroom"           # nl
+    - "smaakstof"       # nl
+    - "smaakversterker" # nl
+    - "香料"            # zh (aroma)
   colorantes:
     - "colorante"
     - "colorant"
@@ -41,6 +47,12 @@ marcadores:
     - "corante"
     - "farbstoff"
     - "caramelo"
+    - "caramel"
+    - "kleurstof"       # nl
+    - "rocou"           # fr (achiote)
+    - "annatto"
+    - "achiote"
+    - "colorante natural"
   emulsionantes:
     - "emulsi(f|on)i?(c)?ant"   # emulsificante, emulsionante, emulsifiant
     - "emulsifier"
@@ -87,6 +99,8 @@ marcadores:
     - "invert sugar"
     - "sucre inverti"
     - "isoglucos"
+    - "invertzucker"
+    - "zuckersirup"
   proteinas_y_lacteos_industriales:
     - "proteina aislada"
     - "aislado de proteina"
@@ -128,6 +142,9 @@ marcadores:
     - "xanthan"
     - "carragenina"
     - "carrageen"
+    - "gomme"           # fr (gomme arabique, gomme xanthane)
+    - "pectin"          # pectina, pectine (E440)
+    - "gelatin"         # gelatina, gelatine
     - "carraghenan"
     - "carboximetilcelulosa"
     - "carboxymethyl"
@@ -151,5 +168,27 @@ marcadores:
     - "antiagglomerant"
   # Números E de aditivos cosméticos: colorantes (E1xx), espesantes y
   # emulsionantes (E4xx), potenciadores del sabor (E62x) y edulcorantes (E95x-E96x).
+  # (Nota: la lista se amplió tras revisar los términos que el modelo "sin
+  # marcadores" seguía usando: marcadores en otros idiomas que faltaban.)
   aditivos_e:
     - "e ?-?(1[0-9]{2}|4[0-9]{2}|62[0-9]|9[56][0-9])[a-z]?(?![0-9])"
+
+# Palabras que acompañan a un marcador ("natural flavor", "aroma natural",
+# "artificial color"). Al BORRAR marcadores para el modelo "sin marcadores"
+# también se borran, porque por sí solas delatan que había un aroma o colorante.
+# No se usan para clasificar (solas no indican ultraprocesamiento).
+modificadores:
+  - "natural"
+  - "naturel"
+  - "nature"
+  - "naturale"
+  - "naturali"
+  - "naturais"
+  - "naturlich"
+  - "artificial"
+  - "artificiel"
+  - "artificiale"
+  - "identico"
+  - "identique"
+  - "id(e|é)ntic"
+  - "added"
