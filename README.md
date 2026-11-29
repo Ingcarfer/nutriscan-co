@@ -116,6 +116,19 @@ con resultados idénticos a Spark, para no arrancar Spark en cada consulta.
 
 **Latencia** (`python -m nutriscan.latencia`, con la API corriendo; resultados en `reports/latencia.json`): mediana de 1,3 ms y máximo de 2,8 ms en 300 productos colombianos del índice local; mediana de 0,65 s y máximo de 1,1 s cuando se consulta en línea a Open Food Facts. La meta del anteproyecto era menos de 3 s.
 
+## Tablero (Streamlit)
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=src streamlit run app/tablero.py
+```
+
+Se abre en http://localhost:8501. Tiene seis pestañas: Colombia frente a Chile, México y Perú;
+Colombia por categoría y marca; calidad de los datos; modelos NOVA (con la prueba de ruido);
+segmentación; y consulta por código de barras. Lee los indicadores de `reports/indicadores/`
+(copia pequeña de la capa oro), así que funciona sin ejecutar el flujo completo. Solo la consulta
+por código necesita el índice local o internet.
+
 ### Validación de los sellos con empaques reales
 
 Ver `docs/validacion/INSTRUCCIONES.md`: se llena `docs/validacion/validacion_sellos.csv` con los
