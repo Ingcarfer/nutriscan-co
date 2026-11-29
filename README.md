@@ -78,7 +78,7 @@ Todas las pruebas deben salir en verde (`passed`).
 ## Ejecutar el flujo completo
 
 ```bash
-bash ejecutar_flujo.sh                      # descarga, bronce, plata, oro, modelos, comparacion, segmentacion
+bash ejecutar_flujo.sh                      # todos los pasos, de la descarga al índice de la API
 bash ejecutar_flujo.sh oro modelos          # solo algunos pasos
 ```
 
@@ -93,6 +93,28 @@ Cada paso guarda su registro en `reports/logs/`. Los resultados se ven en
 por reglas (marcadores de `config/nova_marcadores.yaml`) y con una regresión entrenada **sin**
 esos marcadores, en los conjuntos global, de Colombia y con ruido. Resultados en
 `reports/modelos/comparacion.csv` y en la sección 6 de `notebooks/02_modelos.ipynb`.
+
+## Prototipo: API y página de consulta por código de barras
+
+Requiere haber ejecutado el flujo (al menos `oro`, `modelo_ligero` e `indice`). El modelo NOVA
+para la API ya viene exportado en `app/modelo_nova.json`.
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=src uvicorn api:app --app-dir app --port 8000
+```
+
+- Página del prototipo: http://localhost:8000 (en Chrome para Android también escanea con la cámara)
+- Documentación automática de la API: http://localhost:8000/docs
+- Ejemplo: http://localhost:8000/producto/7702025186921
+
+La API busca el producto en el índice local (`data/api/productos.sqlite`, 4,85 millones de
+productos) y, si no está, en la API pública de Open Food Facts. Devuelve los sellos estimados,
+el NOVA de Open Food Facts, la probabilidad de ultraprocesado del modelo y los marcadores
+encontrados. La regresión logística se aplica en Python puro (`src/nutriscan/modelo_ligero.py`),
+con resultados idénticos a Spark, para no arrancar Spark en cada consulta.
+
+**Latencia** (`python -m nutriscan.latencia`, con la API corriendo; resultados en `reports/latencia.json`): mediana de 1,3 ms y máximo de 2,8 ms en 300 productos colombianos del índice local; mediana de 0,65 s y máximo de 1,1 s cuando se consulta en línea a Open Food Facts. La meta del anteproyecto era menos de 3 s.
 
 ### Validación de los sellos con empaques reales
 

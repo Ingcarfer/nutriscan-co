@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriScan CO</title>
+<style>
+  :root { --fondo:#f6f7f4; --tarjeta:#fff; --texto:#1d2320; --suave:#5d6862; --borde:#dfe3dd;
+          --acento:#2f7d4f; --rojo:#b3261e; --ambar:#a86b00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--fondo); color:var(--texto); line-height:1.45; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin:0 0 4px; font-size: 1.7rem; } h1 span { color: var(--acento); }
+  .sub { color: var(--suave); margin: 0 0 20px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1 1 220px; font-size:1.1rem; padding:10px 12px; border:1px solid var(--borde); border-radius:8px; }
+  button { font-size:1rem; padding:10px 16px; border:0; border-radius:8px; background:var(--acento); color:#fff; cursor:pointer; }
+  button.sec { background:#e6ebe5; color:var(--texto); }
+  .ejemplos { margin:10px 0 0; font-size:.9rem; color:var(--suave); }
+  .ejemplos a { color: var(--acento); cursor:pointer; margin-right:10px; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:18px; margin-top:18px; }
+  .cabecera { display:flex; gap:16px; align-items:center; }
+  .cabecera img { width:84px; height:84px; object-fit:contain; border-radius:8px; background:#fafafa; }
+  .cabecera h2 { margin:0; font-size:1.25rem; }
+  .meta { color: var(--suave); font-size:.9rem; }
+  h3 { margin: 18px 0 8px; font-size:1rem; }
+  .sellos { display:flex; flex-wrap:wrap; gap:10px; }
+  .octagono { width:104px; height:104px; background:#000; color:#fff; display:flex; align-items:center;
+              justify-content:center; text-align:center; font-weight:800; font-size:.72rem; padding:12px;
+              clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); }
+  .sin-sellos { color: var(--acento); font-weight:600; }
+  .nota { color: var(--suave); font-size:.85rem; }
+  .nova { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:10px; }
+  .caja { border:1px solid var(--borde); border-radius:8px; padding:10px; }
+  .caja b { display:block; font-size:1.3rem; }
+  .barra { height:8px; background:#e6ebe5; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .barra div { height:100%; background: var(--rojo); }
+  .chips span { display:inline-block; background:#eef2ec; border-radius:12px; padding:2px 9px; margin:2px; font-size:.82rem; }
+  .error { color: var(--rojo); }
+  video { width:100%; max-height:260px; margin-top:10px; border-radius:8px; display:none; background:#000; }
+  footer { margin-top:24px; font-size:.8rem; color:var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nutri<span>Scan</span> CO</h1>
+  <p class="sub">Escribe o escanea el código de barras de un alimento empacado y mira sus sellos de advertencia
+    estimados y qué tan procesado es.</p>
+  <form id="f">
+    <input id="codigo" inputmode="numeric" placeholder="Código de barras, p. ej. 7702025186921" autocomplete="off">
+    <button>Consultar</button>
+    <button type="button" class="sec" id="camara" hidden>Usar cámara</button>
+  </form>
+  <video id="video" playsinline muted></video>
+  <p class="ejemplos">Ejemplos: <a data-c="7702025186921">Galletas Dux</a><a data-c="7702090044584">H2OH! Limonata</a><a data-c="7702367003917">Atún en agua</a></p>
+  <div id="resultado"></div>
+  <footer id="aviso"></footer>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOMBRE = {azucares:"azúcares", grasas_saturadas:"grasas saturadas", sodio:"sodio"};
+const NOVA = {1:"Sin procesar o mínimamente procesado", 2:"Ingrediente culinario procesado", 3:"Procesado", 4:"Ultraprocesado"};
+
+async function consultar(codigo) {
+  codigo = codigo.replace(/\D/g, "");
+  if (!codigo) return;
+  $("#codigo").value = codigo;
+  $("#resultado").innerHTML = '<div class="tarjeta">Consultando…</div>';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`/producto/${codigo}`);
+    const d = await r.json();
+    if (!r.ok) { $("#resultado").innerHTML = `<div class="tarjeta error">${esc(d.detail)}</div>`; return; }
+    pintar(d, performance.now() - t0);
+  } catch (e) {
+    $("#resultado").innerHTML = '<div class="tarjeta error">No se pudo conectar con la API.</div>';
+  }
+}
+
+function pintar(d, ms) {
+  const p = d.producto, s = d.sellos, n = d.nova;
+  const activos = ["azucares","grasas_saturadas","grasas_trans","sodio","edulcorantes"].filter((k) => s[k].sello);
+  const noEval = ["azucares","grasas_saturadas","sodio"].filter((k) => s[k].sello === null);
+  let sellos;
+  if (!s.aplica) sellos = '<p class="sin-sellos">No aplica: producto sin procesar (NOVA 1).</p>';
+  else if (activos.length) sellos = '<div class="sellos">' + activos.map((k) => `<div class="octagono">${esc(s[k].leyenda)}</div>`).join("") + "</div>";
+  else sellos = '<p class="sin-sellos">No le corresponde ningún sello.</p>';
+  if (noEval.length) sellos += `<p class="nota">Faltan datos para evaluar: ${noEval.map((k) => NOMBRE[k]).join(", ")}.</p>`;
+
+  const m = n.modelo;
+  const marc = Object.values(n.reglas.marcadores || {}).flat();
+  $("#resultado").innerHTML = `
+  <div class="tarjeta">
+    <div class="cabecera">
+      ${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}
+      <div><h2>${esc(p.nombre || "Producto sin nombre")}</h2>
+      <div class="meta">${esc(p.marca || "")}${p.categoria ? " · " + esc(p.categoria) : ""} · código ${esc(d.codigo)}</div></div>
+    </div>
+    <h3>Sellos de advertencia estimados (Res. 2492 de 2022)</h3>
+    ${sellos}
+    <h3>Nivel de procesamiento</h3>
+    <div class="nova">
+      <div class="caja">Open Food Facts<b>${n.open_food_facts ? "NOVA " + n.open_food_facts : "Sin dato"}</b>
+        <span class="nota">${esc(NOVA[n.open_food_facts] || "")}</span></div>
+      <div class="caja">Nuestro modelo<b>${m ? Math.round(m.probabilidad_ultraprocesado * 100) + " %" : "Sin ingredientes"}</b>
+        <span class="nota">probabilidad de ultraprocesado</span>
+        ${m ? `<div class="barra"><div style="width:${m.probabilidad_ultraprocesado * 100}%"></div></div>` : ""}</div>
+    </div>
+    ${marc.length ? `<p class="nota">Marcadores de ultraprocesamiento en los ingredientes:</p><div class="chips">${marc.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    <p class="nota">Fuente: ${d.fuente === "indice_local" ? "índice local de Open Food Facts" : "API de Open Food Facts"} ·
+      respuesta en ${Math.round(ms)} ms (servidor: ${d.tiempo_ms} ms)</p>
+  </div>`;
+  $("#aviso").textContent = d.aviso;
+}
+
+$("#f").addEventListener("submit", (e) => { e.preventDefault(); consultar($("#codigo").value); });
+document.querySelectorAll(".ejemplos a").forEach((a) => a.addEventListener("click", () => consultar(a.dataset.c)));
+
+// Permite enlaces directos: /?codigo=7702025186921
+const inicial = new URLSearchParams(location.search).get("codigo");
+if (inicial) consultar(inicial);
+
+// Escaneo con cámara: solo en navegadores con BarcodeDetector (p. ej. Chrome en Android)
+if ("BarcodeDetector" in window) {
+  $("#camara").hidden = false;
+  $("#camara").addEventListener("click", async () => {
+    const video = $("#video");
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = flujo; video.style.display = "block"; await video.play();
+      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      const buscar = async () => {
+        const cods = await det.detect(video).catch(() => []);
+        if (cods.length) {
+          flujo.getTracks().forEach((t) => t.stop()); video.style.display = "none";
+          consultar(cods[0].rawValue);
+        } else requestAnimationFrame(buscar);
+      };
+      buscar();
+    } catch (e) { alert("No se pudo abrir la cámara."); }
+  });
+}
+</script>
+</body>
+</html>

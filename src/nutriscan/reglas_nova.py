@@ -36,7 +36,8 @@ def patron_marcadores() -> str:
 
 @lru_cache
 def _patrones_por_grupo() -> dict[str, re.Pattern]:
-    return {g: re.compile(_INICIO + "(?:" + "|".join(ms) + ")")
+    # Se agrega [a-z0-9]* para devolver la palabra completa ("acesulfame", no "acesulfam")
+    return {g: re.compile(_INICIO + "(?:" + "|".join(ms) + ")[a-z0-9]*")
             for g, ms in cargar_marcadores_nova().items()}
 
 
