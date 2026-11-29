@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe final NutriScan CO</title>
+<style>
+  @page { size: Letter; margin: 1.8cm 1.9cm 1.9cm 1.9cm;
+          @bottom-left { content: "Informe final · NutriScan CO · Ciencia de Datos y Big Data, ETITC"; font: 8pt Helvetica, Arial, sans-serif; color: #666; }
+          @bottom-right { content: "Página " counter(page); font: 8pt Helvetica, Arial, sans-serif; color: #666; } }
+  :root { --rojo: #C8102E; --gris: #555; --borde: #cfcfcf; --fondo: #f4f4f4; }
+  * { box-sizing: border-box; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #111; margin: 0; background: #fff; }
+  h1 { font-size: 15pt; text-align: center; margin: 0 0 4px; line-height: 1.25; }
+  .sub { text-align: center; color: var(--gris); font-size: 9pt; margin: 0; }
+  h2 { font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1.5px solid #111; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 10px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; text-align: justify; }
+  ul, ol { margin: 4px 0 6px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 8.6pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--borde); padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: var(--fondo); font-weight: bold; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .mejor { font-weight: bold; }
+  figure { margin: 8px 0 10px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.3pt; color: var(--gris); margin-top: 2px; text-align: left; }
+  .interp { font-size: 9pt; text-align: justify; margin: 2px 0 10px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tres { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 10px; align-items: start; }
+  .caja { border: 1px solid var(--borde); background: var(--fondo); padding: 6px 9px; margin: 6px 0 8px; break-inside: avoid; }
+  .ok { color: #2E7D32; font-weight: bold; }
+  .pend { color: #B26A00; font-weight: bold; }
+  .falta { color: #777; font-weight: bold; }
+  .no { color: var(--rojo); font-weight: bold; }
+  .resaltar { background: #fff3a8; padding: 0 3px; }
+  .salto { break-before: page; }
+  .peq { font-size: 8.2pt; color: var(--gris); }
+  .refs p { padding-left: 18px; text-indent: -18px; font-size: 8.4pt; text-align: left; margin: 2px 0; }
+  code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.3pt; background: var(--fondo); padding: 0 2px; }
+  pre { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8pt; background: var(--fondo); border: 1px solid var(--borde); padding: 6px 8px; margin: 4px 0 8px; white-space: pre-wrap; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>NutriScan CO: análisis a gran escala del nivel de procesamiento y del<br>etiquetado frontal de advertencia de los alimentos empacados en Colombia</h1>
+<p class="sub">Informe final del proyecto · Ciencia de Datos y Big Data · Facultad de Sistemas, ETITC</p>
+<p class="sub">Docente: Karen Paola Martínez Orjuela · Bogotá, diciembre de 2026</p>
+
+<table style="margin-top:10px">
+  <tr><th>Integrante</th><th>Código</th><th>Rol principal</th></tr>
+  <tr><td>Carlos Alfonso Fernández Salas</td><td>1065910306</td><td>Ingeniería de datos (ingesta, Spark, almacenamiento, API, app y tablero)</td></tr>
+  <tr><td>Santiago Sandoval Urrego</td><td>1030520921</td><td>Análisis y modelado (EDA, motor de sellos, modelos, comparación con reglas y validación)</td></tr>
+</table>
+
+<div class="caja">
+  <b>Repositorio:</b> <a href="https://github.com/Ingcarfer/nutriscan-co">https://github.com/Ingcarfer/nutriscan-co</a> ·
+  <b>Para revisar:</b> <code>notebooks/</code> (EDA y modelos con salidas visibles), <code>src/nutriscan/</code> (flujo de datos),
+  <code>app/</code> (API, app para celular y tablero), <code>reports/</code> (métricas, logs y figuras) y <code>tests/</code> (57 pruebas automáticas).
+</div>
+
+<h2>Resumen</h2>
+<p>Colombia exige desde 2022 sellos frontales de advertencia (Resolución 2492) en los alimentos con exceso de azúcares, grasas saturadas, grasas trans o sodio, o que contienen edulcorantes. El proyecto estimó, a gran escala y con datos abiertos, <b>qué tan procesados están los alimentos empacados y qué sellos deberían llevar</b>. Con Apache Spark se procesó el volcado completo de Open Food Facts (14 GB, 4,92 millones de productos) en un <i>data lake</i> por capas. Se implementó un motor de sellos configurable y se entrenaron modelos de texto para detectar productos ultraprocesados (NOVA 4) a partir de la lista de ingredientes. Los resultados se ofrecen en una API por código de barras, una app web instalable en el celular y un tablero de indicadores.</p>
+<p><b>Resultados principales.</b> (1) El <b>84 %</b> de los productos colombianos evaluables llevaría al menos un sello, y el <b>69 %</b> de los que tienen NOVA es ultraprocesado. (2) La regresión logística logra un <b>F1 macro de 0,960</b> en la prueba global y de <b>0,891 en Colombia</b>, frente a 0,40 de la línea base. (3) Al compararla con un clasificador por reglas (marcadores de NOVA), el modelo gana con texto limpio, pero <b>no es más robusto</b> ante errores de texto: la hipótesis del anteproyecto no se confirma. (4) La consulta por código de barras responde en <b>1,3 ms</b> (mediana) desde el índice local, muy por debajo de la meta de 3 s.</p>
+
+<h2>1. Cumplimiento de los objetivos</h2>
+<table>
+  <tr><th style="width:28%">Compromiso del anteproyecto</th><th style="width:14%">Estado</th><th>Resultado y evidencia</th></tr>
+  <tr><td>Obtener y depurar datos reales a gran escala</td><td class="ok">Cumplido</td><td>Volcado completo del 18 nov. 2026: 4.921.304 → 4.849.560 productos limpios (sección 3)</td></tr>
+  <tr><td>Flujo de big data: ingesta, almacenamiento, procesamiento</td><td class="ok">Cumplido</td><td>PySpark bronce → plata → oro en Parquet; un solo comando reproduce todo (sección 4)</td></tr>
+  <tr><td>Motor de sellos según la Res. 2492 de 2022</td><td class="ok">Cumplido</td><td>Versión Python y Spark con pruebas que dan el mismo resultado; umbrales en <code>config/sellos.yaml</code></td></tr>
+  <tr><td>Validar el motor con 30 empaques (exactitud ≥ 90 %)</td><td class="pend" id="estado-validacion">Ver sección 6</td><td>Comparación de los sellos estimados con los sellos impresos en empaques fotografiados</td></tr>
+  <tr><td>Indicadores por categoría y fabricante</td><td class="ok">Cumplido</td><td>20 categorías y 18 marcas con ≥ 20 productos; tablero interactivo (sección 9)</td></tr>
+  <tr><td>Clasificar NOVA 4 con F1 ≥ 0,80</td><td class="ok">Cumplido</td><td>F1 macro 0,960 global y 0,891 en Colombia (meta más exigente que la original)</td></tr>
+  <tr><td>Red neuronal</td><td class="ok">Cumplido</td><td>Perceptrón multicapa en Spark MLlib (F1 macro 0,936 global)</td></tr>
+  <tr><td>Segmentación de productos</td><td class="ok">Cumplido</td><td>K-means con 9 grupos nutricionales (sección 8)</td></tr>
+  <tr><td>Prototipo por código de barras con respuesta &lt; 3 s</td><td class="ok">Cumplido</td><td>API FastAPI + app instalable en el celular; mediana 1,3 ms, máximo 2,8 ms (sección 9)</td></tr>
+  <tr><td>Opcional: app con cámara</td><td class="ok">Parcial</td><td>La app lee el código de barras con la cámara o desde una foto; la lectura de ingredientes por OCR queda como trabajo futuro</td></tr>
+  <tr><td>Opcional: DistilBERT y MongoDB</td><td class="falta">No realizado</td><td>Se justifica en la sección 10</td></tr>
+</table>
+
+<h2>2. Retroalimentación atendida</h2>
+<table>
+  <tr><th style="width:32%">Observación de la docente</th><th>Cómo se atendió en la versión final</th></tr>
+  <tr><td>(1) Las etiquetas NOVA se calculan con reglas sobre los ingredientes: un F1 ≥ 0,80 puede ser fácil y poco informativo.</td>
+      <td>Se adoptó el <b>F1 macro</b> con línea base (0,40). Se construyó un <b>clasificador por reglas</b> y un <b>modelo sin marcadores</b> para medir cuánto aporta el modelo además de las reglas. Todo se reporta aparte en la prueba global, en Colombia y con ruido (sección 7). La conclusión es honesta: con texto limpio el modelo gana por poco, y con ruido no supera a las reglas.</td></tr>
+  <tr><td>(2) Los productos colombianos pueden ser pocos e incompletos.</td>
+      <td>Se midió la cobertura (19 % con ingredientes) y se ajustaron las metas. El modelo se entrenó con datos mundiales y los 1.560 productos colombianos se evaluaron aparte, sin usarlos para entrenar.</td></tr>
+  <tr><td>(3) El alcance es muy amplio: fijar un mínimo entregable.</td>
+      <td>Se entregó todo el mínimo (flujo, sellos, EDA, regresión logística + red neuronal + K-means, API y tablero). De los opcionales se hizo la app con cámara para el código de barras.</td></tr>
+</table>
+
+<h2>3. Datos</h2>
+<table>
+  <tr><th>Característica</th><th>Valor</th></tr>
+  <tr><td>Fuente</td><td>Open Food Facts, exportación CSV completa, licencia ODbL</td></tr>
+  <tr><td>Versión</td><td>Volcado publicado el 18 nov. 2026; versión registrada por <code>descarga.py</code></td></tr>
+  <tr><td>Tamaño</td><td>1,54 GB comprimido · <b>14,02 GB descomprimido</b> · 2,37 GB en Parquet · 1,35 GB en el índice SQLite</td></tr>
+  <tr><td>Filas y columnas</td><td>4.921.304 × 211 (crudo) → <b>4.849.560 × 43</b> (limpio)</td></tr>
+  <tr><td>Colombia</td><td>10.106 productos; 1.910 con ingredientes; 1.560 con ingredientes y NOVA; 3.754 evaluables para sellos</td></tr>
+</table>
+<p><b>Depuración.</b> Se descartaron 71.691 códigos de barras inválidos y 53 duplicados. A 25.076 productos con un valor nutricional imposible se les anuló la tabla completa, y se anularon 6.225 valores incoherentes (una parte mayor que el todo). La energía faltante se recuperó desde kJ o con factores de Atwater. <b>Ningún nutriente ni NOVA se imputa</b>: un sello inventado sería engañoso, así que los productos sin datos quedan como "no evaluables".</p>
+
+<h2>4. Componente de big data</h2>
+<figure>
+  <img src="diagrama_flujo.svg" style="width:100%">
+  <figcaption><b>Figura 1.</b> Flujo de datos final. Todo corre con Apache Spark 4.0.1 en modo local (8 núcleos, 12 GB) y se reproduce con <code>bash ejecutar_flujo.sh</code>.</figcaption>
+</figure>
+<p><b>Ingesta:</b> descarga con reanudación, reintentos y control de versión (<i>If-Range</i>), con la integridad verificada. <b>Almacenamiento:</b> data lake en Parquet con capas bronce (crudo), plata (limpio) y oro (sellos e indicadores), particionado por país. <b>Procesamiento:</b> limpieza, sellos, TF-IDF, modelos y K-means en PySpark/MLlib. <b>Servicio:</b> la capa oro se exporta a un índice SQLite por código de barras para consultas en milisegundos.</p>
+<table>
+  <tr><th>Paso (log en <code>reports/logs/</code>)</th><th>Entrada → salida</th><th class="n">Duración</th></tr>
+  <tr><td>bronce</td><td>CSV .gz de 14 GB → 4.921.304 filas en Parquet</td><td class="n">4 min 06 s</td></tr>
+  <tr><td>plata</td><td>4.921.304 → 4.849.560 filas limpias</td><td class="n">3 min 04 s</td></tr>
+  <tr><td>oro</td><td>sellos para 4,85 M de productos + 7 tablas de indicadores</td><td class="n">1 min 57 s</td></tr>
+  <tr><td>modelos</td><td>TF-IDF (5.000 términos), 3 modelos × 13 conjuntos de evaluación</td><td class="n">18 min 04 s</td></tr>
+  <tr><td>comparación</td><td>reglas NOVA y modelo sin marcadores × 14 conjuntos</td><td class="n">4 min 29 s</td></tr>
+  <tr><td>segmentación</td><td>503.573 productos, K-means con k = 2 a 10</td><td class="n">3 min 02 s</td></tr>
+  <tr><td>modelo ligero</td><td>regresión logística exportada a JSON (266 KB) y verificada</td><td class="n">18 s</td></tr>
+  <tr><td>índice</td><td>4.849.560 productos → SQLite con clave por código de barras</td><td class="n">1 min 27 s</td></tr>
+</table>
+
+<div class="salto"></div>
+<h2>5. Análisis exploratorio (síntesis)</h2>
+<div class="dos">
+<figure><img src="../../reports/figuras/01_completitud.png">
+<figcaption><b>Figura 2.</b> Porcentaje de productos con cada dato, por país.</figcaption></figure>
+<figure><img src="../../reports/figuras/04_sellos_por_pais.png">
+<figcaption><b>Figura 3.</b> Porcentaje de productos evaluables que llevarían cada sello.</figcaption></figure>
+</div>
+<p class="interp">Colombia es el país con <b>peor cobertura de ingredientes (19 %) y de NOVA (16 %)</b>, y la grasa trans casi nunca se reporta (18 %). El <b>84 %</b> de los productos colombianos evaluables llevaría al menos un sello; los más frecuentes serían grasas saturadas (49 %), azúcares (46 %) y sodio (42 %).</p>
+<div class="dos">
+<figure><img src="../../reports/figuras/06_colombia_categoria.png">
+<figcaption><b>Figura 4.</b> Colombia: % con al menos un sello por categoría.</figcaption></figure>
+<figure><img src="../../reports/figuras/08_colombia_sellos_vs_nova.png">
+<figcaption><b>Figura 5.</b> Colombia: % con al menos un sello según el grupo NOVA.</figcaption></figure>
+</div>
+<p class="interp">Las bebidas endulzadas, los chocolates, los lácteos y las galletas superan el 95 % con sello, mientras que los cereales básicos se quedan en 39 %. Procesamiento y sellos están relacionados (95 % de los NOVA 4 con sello frente a 83 % de los NOVA 3), pero <b>no son lo mismo</b>: los NOVA 3 concentran el sodio más alto. Por eso el proyecto estima ambos por separado. El análisis completo, con 9 figuras, está en <code>notebooks/01_eda.ipynb</code> y en el informe de avance.</p>
+
+<h2>6. Motor de sellos y validación con empaques reales</h2>
+<p>El motor aplica los umbrales de la Resolución 2492 de 2022 por 100 g o 100 ml, distingue sólidos de líquidos y declara un producto "no evaluable" si le faltan datos. Como la norma solo aplica a nutrientes <i>añadidos</i>, el sello de azúcares se omite cuando la lista de ingredientes no tiene azúcares añadidos. La misma lógica existe en Python (para la API) y en Spark (para los 4,85 M de productos), y las pruebas automáticas comprueban que ambas dan el mismo resultado.</p>
+<p><b>Método de validación.</b> Se fotografiaron empaques en supermercado y se registraron en <code>docs/validacion/validacion_sellos.csv</code> los sellos impresos y la tabla nutricional. El script <code>nutriscan.validacion_sellos</code> calcula dos exactitudes: (a) <b>contra Open Food Facts</b>, con los sellos estimados a partir de los datos de la base, que mide el sistema completo; y (b) <b>contra la tabla del empaque</b>, con el motor aplicado a los valores fotografiados, que mide solo la lógica del motor.</p>
+<div class="caja" id="validacion">
+  <span class="resaltar"><b>Resultados de la validación: pendientes de completar con los empaques fotografiados.</b></span>
+  Aquí irá la tabla de exactitud por sello (productos, aciertos, %), con las dos comparaciones, frente a la meta del 90 %, y el análisis de los errores (sobreestimación por nutrientes no añadidos, datos desactualizados en la base o productos reformulados).
+</div>
+
+<h2>7. Modelos de procesamiento (NOVA 4) y comparación con las reglas</h2>
+<p><b>Datos:</b> 1.127.826 productos del mundo con ingredientes y NOVA, divididos 70/15/15; los 1.560 colombianos no se usan para entrenar. <b>Variables:</b> TF-IDF de palabras y pares de palabras (5.000 términos). <b>Modelos:</b> (0) línea base, siempre "ultraprocesado"; (1) regresión logística; (2) red neuronal MLP 1.000 → 64 → 2; (3) <b>reglas</b>: un producto es NOVA 4 si su texto contiene alguno de los ~180 marcadores de <code>config/nova_marcadores.yaml</code> (aromas, colorantes, emulsionantes, jarabes, proteínas aisladas, aditivos E…, en varios idiomas), una réplica simplificada de cómo Open Food Facts asigna el NOVA; (4) <b>regresión logística sin marcadores</b>: se borran los marcadores del texto antes de entrenar.</p>
+
+<table>
+  <tr><th rowspan="2">F1 macro</th><th colspan="6" class="n" style="text-align:center">Prueba global (n = 168.935)</th><th colspan="6" class="n" style="text-align:center">Colombia (n = 1.560)</th></tr>
+  <tr><th class="n">Limpio</th><th class="n">10 %</th><th class="n">20 %</th><th class="n">30 %</th><th class="n">50 %</th><th class="n">Mitad</th>
+      <th class="n">Limpio</th><th class="n">10 %</th><th class="n">20 %</th><th class="n">30 %</th><th class="n">50 %</th><th class="n">Mitad</th></tr>
+  <tr><td>Reglas</td><td class="n">0,924</td><td class="n">0,915</td><td class="n">0,901</td><td class="n">0,887</td><td class="n">0,845</td><td class="n">0,752</td>
+      <td class="n">0,864</td><td class="n mejor">0,867</td><td class="n mejor">0,863</td><td class="n mejor">0,860</td><td class="n mejor">0,831</td><td class="n mejor">0,803</td></tr>
+  <tr><td>Regresión logística</td><td class="n mejor">0,960</td><td class="n mejor">0,945</td><td class="n mejor">0,926</td><td class="n mejor">0,906</td><td class="n mejor">0,849</td><td class="n">0,764</td>
+      <td class="n mejor">0,891</td><td class="n">0,884</td><td class="n">0,873</td><td class="n">0,862</td><td class="n">0,818</td><td class="n">0,782</td></tr>
+  <tr><td>Red neuronal (MLP)</td><td class="n">0,936</td><td class="n">0,923</td><td class="n">0,908</td><td class="n">0,892</td><td class="n">0,845</td><td class="n">0,757</td>
+      <td class="n">0,837</td><td class="n">0,839</td><td class="n">0,833</td><td class="n">0,814</td><td class="n">0,782</td><td class="n">0,778</td></tr>
+  <tr><td>Reg. log. sin marcadores</td><td class="n">0,880</td><td class="n">0,871</td><td class="n">0,861</td><td class="n">0,846</td><td class="n">0,803</td><td class="n mejor">0,767</td>
+      <td class="n">0,833</td><td class="n">0,824</td><td class="n">0,818</td><td class="n">0,817</td><td class="n">0,794</td><td class="n">0,779</td></tr>
+</table>
+<p class="peq">Columnas: texto limpio; porcentaje de palabras con errores de letras (simulan un OCR); "Mitad": lista de ingredientes cortada a la mitad. La línea base obtiene 0,401 (global) y 0,419 (Colombia). Detalle completo en <code>reports/modelos/comparacion.csv</code>.</p>
+
+<div class="dos">
+<figure><img src="../../reports/figuras/15_modelos_vs_reglas.png">
+<figcaption><b>Figura 6.</b> F1 macro de las reglas y los modelos según el nivel de ruido.</figcaption></figure>
+<figure><img src="../../reports/figuras/11_matrices_confusion.png">
+<figcaption><b>Figura 7.</b> Matrices de confusión de la regresión logística (prueba global y Colombia).</figcaption></figure>
+</div>
+
+<h3>Interpretación</h3>
+<ul>
+  <li><b>Con texto limpio, el modelo supera a las reglas</b>: 0,960 frente a 0,924 global y 0,891 frente a 0,864 en Colombia. La mayor diferencia está en los falsos positivos: en Colombia las reglas marcan como ultraprocesados 122 productos que no lo son, y el modelo, 63. El modelo aprende que algunos marcadores pesan poco en ciertos contextos (por ejemplo, "aroma natural" en un producto simple).</li>
+  <li><b>La hipótesis de robustez no se confirma.</b> El anteproyecto suponía que el modelo toleraría mejor los errores de texto que las reglas exactas. En la prueba global, la ventaja del modelo se reduce con el ruido hasta un empate con 50 % de palabras dañadas (0,849 frente a 0,845). En Colombia, <b>las reglas ganan desde un 10 % de ruido</b>. Explicación: las reglas buscan el comienzo de la palabra ("emulsion…", "aroma…"), y un error suele estar en el resto de la palabra; en cambio, el TF-IDF necesita la palabra exacta.</li>
+  <li><b>Cuánto depende el modelo de los marcadores.</b> El 66,1 % de los productos de entrenamiento tiene al menos un marcador. Sin ellos, el F1 macro baja de 0,960 a 0,880 (global) y de 0,891 a 0,833 (Colombia), pero sigue muy por encima de la línea base (0,40). Al revisar sus términos más fuertes, el modelo <b>redescubrió marcadores que faltaban en la lista</b>, en otros idiomas (<i>gélifiant, guarkernmehl, glucosestroop, destrosio, weizengluten</i>) o como aditivos (<i>eritritol, isomalt, dextrina</i>), y también señales legítimas como <i>celulosa</i> o <i>extracto de paprika</i>. Es decir, aprende sobre todo la definición de NOVA, como advirtió la docente.</li>
+  <li><b>Lista cortada a la mitad:</b> es el daño más fuerte para todos, porque los aditivos suelen ir al final de la lista. El modelo sin marcadores es el que mejor resiste globalmente (0,767), porque usa otras pistas del comienzo de la lista. Para una futura lectura de ingredientes por foto, la foto debe capturar la lista completa.</li>
+  <li><b>Red neuronal:</b> no superó a la regresión logística (0,936 frente a 0,960), limitada a 1.000 variables por memoria.</li>
+</ul>
+<p class="interp"><b>Conclusión del modelado:</b> la regresión logística es el mejor clasificador con texto limpio y se usa en el prototipo. Sin embargo, su valor frente a unas reglas bien hechas es pequeño, y con texto ruidoso conviene <b>combinar ambos</b> (el prototipo muestra los dos: la probabilidad del modelo y los marcadores encontrados). Un resultado negativo bien medido también es un aporte: muestra que, con etiquetas generadas por reglas, un modelo no puede ir mucho más allá de esas reglas.</p>
+
+<h2>8. Segmentación por perfil nutricional (K-means)</h2>
+<p>Siete nutrientes por 100 g, transformados con log(1 + x) y estandarizados, en 503.573 productos. Entre k ≥ 3, el mejor valor es <b>k = 9 (silueta 0,426)</b>. Los grupos con más ultraprocesados son "galletas, chocolates y snacks dulces" (85,5 % NOVA 4) y "dulces y azucarados sin grasa" (71,5 %). Los productos colombianos se concentran en panes y harinas (24 %), snacks dulces (23 %) y lácteos líquidos y preparados (18 %). La tabla completa de los grupos está en el informe de avance y en la pestaña "Segmentación" del tablero.</p>
+
+<h2>9. Prototipo y visualización</h2>
+<h3>9.1 API y app para el celular</h3>
+<p>La API (<code>app/api.py</code>, FastAPI) recibe un código de barras y devuelve el producto, los sellos estimados, la probabilidad de ultraprocesado según el modelo, los términos que más pesaron y los marcadores encontrados por las reglas. Busca primero en el <b>índice local</b> (SQLite con los 4,85 M de productos) y, si no encuentra el producto, en la API en línea de Open Food Facts. Acepta códigos UPC y EAN.</p>
+<p>La regresión logística se exportó a un <b>modelo ligero</b> (JSON de 266 KB) que se aplica sin Spark. Sobre 2.633 productos dio <b>exactamente la misma probabilidad</b> que el modelo de Spark (diferencia máxima 0,0). La interfaz es una <b>app web instalable (PWA)</b>: se instala en el celular como una app, lee el código de barras con la cámara en vivo (pide permiso) o desde una foto, y funciona en Android y iPhone. Las fotos no salen del celular: solo se envía el número del código.</p>
+<div class="tres">
+<figure><img src="capturas/pwa_celular.png" style="width:100%">
+<figcaption><b>Figura 8.</b> App en el celular: galletas con dos sellos.</figcaption></figure>
+<figure><img src="capturas/pwa_bebida.png" style="width:100%">
+<figcaption><b>Figura 9.</b> Bebida con edulcorante; avisa qué datos faltan.</figcaption></figure>
+<div>
+<table>
+  <tr><th>Latencia (<code>reports/latencia.json</code>)</th><th class="n">Mediana</th><th class="n">p95</th><th class="n">Máx.</th></tr>
+  <tr><td>Índice local (300 productos colombianos)</td><td class="n mejor">1,3 ms</td><td class="n">1,9 ms</td><td class="n">2,8 ms</td></tr>
+  <tr><td>En línea, Open Food Facts (20 consultas)</td><td class="n">647 ms</td><td class="n">1,02 s</td><td class="n">1,06 s</td></tr>
+</table>
+<p class="interp">El 100 % de las consultas cumple la meta de <b>3 s</b>. Sin el índice, buscar en el Parquet tomaba unos 3,3 s; el índice lo redujo unas 2.500 veces.</p>
+<p class="interp"><b>Uso en vivo:</b> <code>bash celular.sh</code> inicia la API y un túnel HTTPS (requisito para usar la cámara) y muestra el enlace para abrir en el celular.</p>
+</div>
+</div>
+
+<h3>9.2 Tablero de indicadores</h3>
+<p>El tablero (<code>app/tablero.py</code>, Streamlit) tiene seis pestañas: región, categoría y marca, calidad de datos, modelos NOVA, segmentación y consulta de producto. Sus indicadores principales son 4.849.560 productos, 10.106 colombianos, 84,0 % con al menos un sello y 68,6 % NOVA 4. Los colores de los países y los modelos son fijos y aptos para daltonismo.</p>
+<figure><img src="capturas/tablero_region.png" style="width:96%">
+<figcaption><b>Figura 10.</b> Pestaña "Región": indicadores y sellos por país.</figcaption></figure>
+<div class="dos">
+<figure><img src="capturas/tablero_categoria_marca.png">
+<figcaption><b>Figura 11.</b> Pestaña "Categoría y marca" (Colombia).</figcaption></figure>
+<figure><img src="capturas/tablero_modelos.png">
+<figcaption><b>Figura 12.</b> Pestaña "Modelos NOVA": reglas frente a modelos.</figcaption></figure>
+</div>
+
+<h2>10. Cambios frente al anteproyecto y su justificación</h2>
+<table>
+  <tr><th style="width:26%">Plan original</th><th style="width:22%">Lo que se hizo</th><th>Por qué</th></tr>
+  <tr><td>MongoDB para servir los productos</td><td>Índice SQLite por código de barras</td><td>La consulta es siempre por clave (código de barras). Un archivo SQLite no necesita servidor, se reconstruye en 87 s y responde en 1,3 ms. MongoDB añadía instalación y administración sin mejorar la latencia.</td></tr>
+  <tr><td>Red neuronal en PyTorch</td><td>Perceptrón multicapa de Spark MLlib</td><td>Así los datos no salen de Spark y se usa el mismo flujo de evaluación para todos los modelos. Con 5.000 variables necesitaba unos 16 GB de memoria, por lo que se usaron 1.000 variables (ANOVA).</td></tr>
+  <tr><td>DistilBERT multilingüe (opcional)</td><td>No realizado</td><td>La comparación mostró que las etiquetas NOVA salen de reglas: un modelo más grande aprendería las mismas reglas. Queda como trabajo futuro, junto con etiquetas hechas por expertos.</td></tr>
+  <tr><td>App con cámara y OCR (opcional)</td><td>App instalable que lee el código de barras</td><td>Leer el código es confiable y rápido. El OCR de la lista de ingredientes queda como trabajo futuro; la prueba de ruido ya mide qué pasaría con un texto mal leído.</td></tr>
+  <tr><td>Actualización periódica de la base</td><td>Volcado fijo del 18 nov. 2026</td><td>Para que los resultados sean reproducibles, se trabajó con una versión registrada. La descarga ya detecta versiones nuevas; una actualización automática (cron) queda como trabajo futuro.</td></tr>
+  <tr><td>Meta F1 ≥ 0,80</td><td>F1 macro con línea base, reglas y ruido</td><td>Retroalimentación docente: la meta original la cumplía un modelo que siempre responde lo mismo.</td></tr>
+</table>
+
+<h2>11. Limitaciones</h2>
+<ul>
+  <li><b>Sellos sobreestimados:</b> la norma aplica a nutrientes añadidos, y eso solo se puede verificar en parte con los ingredientes. La grasa trans se reporta en el 18 % de los productos, por lo que ese sello está subestimado.</li>
+  <li><b>Datos colaborativos:</b> los productos de Open Food Facts no son una muestra aleatoria del mercado colombiano, y sus datos pueden estar desactualizados frente a productos reformulados. Los resultados son estimaciones, <b>no una evaluación oficial de cumplimiento</b>.</li>
+  <li><b>Etiquetas NOVA generadas por reglas:</b> los modelos aprenden a imitar esas reglas. Para medir el procesamiento "real" harían falta etiquetas hechas por expertos.</li>
+  <li><b>Cobertura colombiana baja:</b> solo 1.560 productos tienen ingredientes y NOVA, lo que limita las conclusiones por marca y categoría.</li>
+  <li><b>Prototipo:</b> en la demostración depende de que el computador esté encendido con el túnel activo; el índice es una foto de la base al 18 nov. 2026.</li>
+</ul>
+
+<h2>12. Conclusiones y trabajo futuro</h2>
+<ol>
+  <li>Es posible estimar a gran escala, con datos abiertos y Spark en un solo computador, los sellos de la Resolución 2492 y el nivel de procesamiento de millones de productos. El flujo completo se reproduce con un comando en unos 40 minutos.</li>
+  <li>Según la estimación, la gran mayoría de los alimentos empacados en Colombia llevaría al menos un sello (84 %) y es ultraprocesada (69 %). Las bebidas endulzadas, los chocolates, las galletas y los lácteos son las categorías más afectadas.</li>
+  <li>La regresión logística supera la meta con amplio margen (F1 macro 0,891 en productos colombianos que nunca vio). Sin embargo, su ventaja frente a reglas bien construidas es pequeña y desaparece con texto ruidoso: el modelo aprende sobre todo la definición de NOVA.</li>
+  <li>El prototipo cumple la meta de tiempo con gran holgura (1,3 ms) y lleva el análisis al celular del consumidor.</li>
+</ol>
+<p><b>Trabajo futuro:</b> OCR de la lista de ingredientes para productos que no están en la base; DistilBERT multilingüe entrenado con etiquetas de expertos; actualización periódica e incremental del data lake; ampliar la validación con más empaques y con la información del INVIMA.</p>
+
+<h2>13. Aporte de cada integrante</h2>
+<table>
+  <tr><th style="width:30%">Integrante</th><th>Aporte en el proyecto</th></tr>
+  <tr><td>Carlos Alfonso Fernández Salas</td><td>Repositorio y entorno; descarga del volcado; capas bronce, plata y oro en PySpark; orquestación y pruebas automáticas; modelo ligero e índice SQLite; API FastAPI; app instalable para el celular; tablero Streamlit; medición de latencia.</td></tr>
+  <tr><td>Santiago Sandoval Urrego</td><td>Análisis exploratorio; motor de sellos según la Resolución 2492; modelos (línea base, regresión logística, red neuronal, ruido) y K-means; clasificador por reglas, modelo sin marcadores y comparación; validación con empaques.</td></tr>
+</table>
+
+<h2>Referencias</h2>
+<div class="refs">
+<p>Congreso de la República de Colombia. (2021). <i>Ley 2120 de 2021</i>. Diario Oficial.</p>
+<p>Ministerio de Salud y Protección Social. (2022). <i>Resolución 2492 de 2022</i>. https://normograma.invima.gov.co/normograma/docs/pdf/resolucion_minsaludps_2492_2022.pdf</p>
+<p>Monteiro, C. A., Cannon, G., Levy, R. B., Moubarac, J.-C., Louzada, M. L. C., Rauber, F., Khandpur, N., Cediel, G., Neri, D., Martinez-Steele, E., Baraldi, L. G. y Jaime, P. C. (2019). Ultra-processed foods: What they are and how to identify them. <i>Public Health Nutrition, 22</i>(5), 936–941. https://doi.org/10.1017/S1368980018003762</p>
+<p>Open Food Facts. (2026). <i>Open Food Facts data exports</i> [Volcado del 18 de noviembre de 2026]. https://world.openfoodfacts.org/data</p>
+<p>Open Food Facts. (s. f.). <i>NOVA groups for food processing</i>. https://world.openfoodfacts.org/nova</p>
+<p>Organización Panamericana de la Salud. (2016). <i>Modelo de perfil de nutrientes de la Organización Panamericana de la Salud</i>. OPS.</p>
+<p>Wirth, R. y Hipp, J. (2000). CRISP-DM: Towards a standard process model for data mining. En <i>Proceedings of the 4th International Conference on the Practical Applications of Knowledge Discovery and Data Mining</i> (pp. 29–39).</p>
+<p>Zaharia, M. et al. (2016). Apache Spark: A unified engine for big data processing. <i>Communications of the ACM, 59</i>(11), 56–65. https://doi.org/10.1145/2934664</p>
+</div>
+
+<h2>Anexo: cómo reproducir el proyecto</h2>
+<pre>python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+bash ejecutar_flujo.sh                       # descarga → bronce → plata → oro → modelos → comparación
+                                             # → segmentación → modelo ligero → índice  (~40 min)
+.venv/bin/python -m pytest                   # 57 pruebas automáticas
+PYTHONPATH=src .venv/bin/uvicorn api:app --app-dir app --port 8000   # API + app web
+PYTHONPATH=src .venv/bin/streamlit run app/tablero.py                # tablero
+bash celular.sh                              # enlace https para abrir la app en el celular
+PYTHONPATH=src .venv/bin/python -m nutriscan.validacion_sellos       # validación de sellos</pre>
+
+</body>
+</html>
