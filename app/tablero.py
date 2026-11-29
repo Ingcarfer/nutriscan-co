@@ -22,6 +22,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(RAIZ / "app"))
 REP = RAIZ / "reports"
+from nutriscan.categorias import CATEGORIAS  # noqa: E402
+
 IND = RAIZ / "data" / "gold" / "indicadores"
 if not IND.exists():
     IND = REP / "indicadores"
@@ -37,15 +39,6 @@ MODELOS = {"reglas": "Reglas (marcadores)", "regresion_logistica": "Regresión l
 COLOR_MODELO = {"Reglas (marcadores)": "#9c9c9c", "Regresión logística": "#257de0",
                 "Red neuronal": "#f47230", "Regresión sin marcadores": "#00b894"}
 AZUL = "#257de0"
-CATEGORIAS = {
-    "Biscuits and cakes": "Galletas y ponqués", "Milk and yogurt": "Leche y yogur", "Sweets": "Dulces",
-    "Breakfast cereals": "Cereales de desayuno", "Bread": "Pan", "Cereals": "Cereales y harinas",
-    "Dressings and sauces": "Aderezos y salsas", "Sweetened beverages": "Bebidas azucaradas",
-    "Appetizers": "Pasabocas", "Chocolate products": "Chocolates", "Plant-based milk substitutes": "Bebidas vegetales",
-    "Nuts": "Frutos secos", "Artificially sweetened beverages": "Bebidas con edulcorantes", "Cheese": "Quesos",
-    "Fats": "Grasas y aceites", "Fish and seafood": "Pescados y mariscos", "Processed meat": "Carnes procesadas",
-    "Legumes": "Leguminosas", "Dried fruits": "Frutas deshidratadas", "Eggs": "Huevos",
-}
 
 
 def escala(colores: dict) -> alt.Scale:
@@ -251,7 +244,7 @@ with tabs[5]:
             a, b = st.columns([1, 3])
             if pr["imagen"]:
                 a.image(pr["imagen"], width=140)
-            b.markdown(f"### {pr['nombre'] or 'Sin nombre'}\n{pr['marca'] or ''} · {CATEGORIAS.get(pr['categoria'], pr['categoria'] or '')}")
+            b.markdown(f"### {pr['nombre'] or 'Sin nombre'}\n{pr['marca'] or ''} · {pr['categoria'] or ''}")
             activos = [s[k]["leyenda"] for k in ["azucares", "grasas_saturadas", "grasas_trans", "sodio", "edulcorantes"] if s[k]["sello"]]
             b.markdown("**Sellos estimados:** " + (" · ".join(f"⬛ {x}" for x in activos) if activos else "ninguno"))
             m = n["modelo"]

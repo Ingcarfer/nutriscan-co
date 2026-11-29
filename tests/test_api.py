@@ -50,3 +50,12 @@ def test_variantes_upc_ean():
 def test_pagina_principal(cliente):
     r = cliente.get("/")
     assert r.status_code == 200 and "NutriScan" in r.text
+
+
+def test_archivos_de_la_pwa(cliente):
+    m = cliente.get("/manifest.webmanifest")
+    assert m.status_code == 200 and m.json()["display"] == "standalone"
+    sw = cliente.get("/sw.js")
+    assert sw.status_code == 200 and "javascript" in sw.headers["content-type"]
+    assert cliente.get("/static/icono-512.png").status_code == 200
+    assert cliente.get("/static/vendor/zxing.min.js").status_code == 200

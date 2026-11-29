@@ -24,7 +24,9 @@ from pathlib import Path
 import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
+from nutriscan.categorias import categoria_es
 from nutriscan.config import cargar_proyecto, cargar_sellos
 from nutriscan.indice import ARCHIVO as INDICE
 from nutriscan.indice import buscar
@@ -39,6 +41,7 @@ ESTATICOS = Path(__file__).parent / "static"
 
 app = FastAPI(title="NutriScan CO", version="1.0",
               description="Sellos de advertencia y nivel de procesamiento (NOVA) por código de barras.")
+app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
 _modelo = ModeloNova()
 _leyendas = {s: cargar_sellos()["sellos"][s]["leyenda"] for s in SELLOS}
 
@@ -83,7 +86,7 @@ def analizar(p: dict) -> dict:
     aportes = sorted(_modelo.explicar(texto), key=lambda t: -t[1])[:5] if texto else []
     return {
         "producto": {"nombre": p.get("product_name"), "marca": p.get("marca"),
-                     "imagen": p.get("image_url"), "categoria": p.get("categoria"),
+                     "imagen": p.get("image_url"), "categoria": categoria_es(p.get("categoria")),
                      "en_colombia": p.get("es_colombia"), "ingredientes": texto},
         "sellos": {
             **{s: {"sello": sellos[s], "leyenda": _leyendas[s]} for s in SELLOS},
@@ -107,6 +110,18 @@ def analizar(p: dict) -> dict:
 @app.get("/", include_in_schema=False)
 def pagina():
     return FileResponse(ESTATICOS / "index.html")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    # Se sirve desde la raíz para que controle toda la app (requisito de las PWA).
+    return FileResponse(ESTATICOS / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifiesto():
+    return FileResponse(ESTATICOS / "manifest.webmanifest", media_type="application/manifest+json")
 
 
 @app.get("/salud")

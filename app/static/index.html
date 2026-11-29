@@ -2,71 +2,107 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NutriScan CO</title>
+<meta name="description" content="Sellos de advertencia y nivel de procesamiento (NOVA) de alimentos empacados, por código de barras.">
+<meta name="theme-color" content="#2f7d4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icono-192.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NutriScan">
 <style>
   :root { --fondo:#f6f7f4; --tarjeta:#fff; --texto:#1d2320; --suave:#5d6862; --borde:#dfe3dd;
-          --acento:#2f7d4f; --rojo:#b3261e; --ambar:#a86b00; }
+          --acento:#2f7d4f; --acento-texto:#fff; --rojo:#b3261e; --chip:#eef2ec; --sec:#e6ebe5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#141816; --tarjeta:#1e2421; --texto:#e8ece9; --suave:#a3ada7; --borde:#333b37;
+            --acento:#4caf74; --acento-texto:#0d1a12; --rojo:#ef6b62; --chip:#2a322e; --sec:#2a322e; }
+  }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background:var(--fondo); color:var(--texto); line-height:1.45; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  main { max-width: 760px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px 48px; }
   h1 { margin:0 0 4px; font-size: 1.7rem; } h1 span { color: var(--acento); }
-  .sub { color: var(--suave); margin: 0 0 20px; }
+  .sub { color: var(--suave); margin: 0 0 16px; }
   form { display:flex; gap:8px; flex-wrap:wrap; }
-  input { flex:1 1 220px; font-size:1.1rem; padding:10px 12px; border:1px solid var(--borde); border-radius:8px; }
-  button { font-size:1rem; padding:10px 16px; border:0; border-radius:8px; background:var(--acento); color:#fff; cursor:pointer; }
-  button.sec { background:#e6ebe5; color:var(--texto); }
-  .ejemplos { margin:10px 0 0; font-size:.9rem; color:var(--suave); }
-  .ejemplos a { color: var(--acento); cursor:pointer; margin-right:10px; }
-  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:18px; margin-top:18px; }
+  input[type=text] { flex:1 1 220px; min-width:0; font-size:1.1rem; padding:12px; border:1px solid var(--borde);
+          border-radius:10px; background:var(--tarjeta); color:var(--texto); }
+  button { font-size:1rem; padding:12px 16px; border:0; border-radius:10px; background:var(--acento);
+           color:var(--acento-texto); cursor:pointer; font-weight:600; }
+  button.sec { background:var(--sec); color:var(--texto); }
+  .acciones { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px; }
+  .acciones button { padding:14px 10px; }
+  #instalar { width:100%; margin-top:8px; }
+  .ejemplos { margin:12px 0 0; font-size:.9rem; color:var(--suave); }
+  .ejemplos a { color: var(--acento); cursor:pointer; margin-right:12px; text-decoration: underline; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:18px; margin-top:16px; }
   .cabecera { display:flex; gap:16px; align-items:center; }
-  .cabecera img { width:84px; height:84px; object-fit:contain; border-radius:8px; background:#fafafa; }
+  .cabecera img { width:84px; height:84px; object-fit:contain; border-radius:8px; background:#fafafa; flex:none; }
   .cabecera h2 { margin:0; font-size:1.25rem; }
   .meta { color: var(--suave); font-size:.9rem; }
   h3 { margin: 18px 0 8px; font-size:1rem; }
   .sellos { display:flex; flex-wrap:wrap; gap:10px; }
-  .octagono { width:104px; height:104px; background:#000; color:#fff; display:flex; align-items:center;
-              justify-content:center; text-align:center; font-weight:800; font-size:.72rem; padding:12px;
-              clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); }
+  .octagono { width:100px; height:100px; background:#000; color:#fff; display:flex; align-items:center;
+              justify-content:center; text-align:center; font-weight:800; font-size:.7rem; padding:12px;
+              clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+              outline: 2px solid #fff; }
   .sin-sellos { color: var(--acento); font-weight:600; }
   .nota { color: var(--suave); font-size:.85rem; }
   .nova { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:10px; }
   .caja { border:1px solid var(--borde); border-radius:8px; padding:10px; }
   .caja b { display:block; font-size:1.3rem; }
-  .barra { height:8px; background:#e6ebe5; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .barra { height:8px; background:var(--sec); border-radius:4px; overflow:hidden; margin-top:6px; }
   .barra div { height:100%; background: var(--rojo); }
-  .chips span { display:inline-block; background:#eef2ec; border-radius:12px; padding:2px 9px; margin:2px; font-size:.82rem; }
+  .chips span { display:inline-block; background:var(--chip); border-radius:12px; padding:2px 9px; margin:2px; font-size:.82rem; }
   .error { color: var(--rojo); }
-  video { width:100%; max-height:260px; margin-top:10px; border-radius:8px; display:none; background:#000; }
+  #visor { position:relative; margin-top:12px; display:none; }
+  #visor video { width:100%; max-height:340px; object-fit:cover; border-radius:12px; background:#000; display:block; }
+  #visor .guia { position:absolute; left:12%; right:12%; top:38%; height:24%; border:3px solid rgba(255,255,255,.85);
+                 border-radius:10px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); pointer-events:none; }
+  #visor button { position:absolute; right:8px; top:8px; padding:6px 12px; }
+  #estado { margin:10px 0 0; font-size:.9rem; color:var(--suave); min-height:1.2em; }
   footer { margin-top:24px; font-size:.8rem; color:var(--suave); }
 </style>
 </head>
 <body>
 <main>
   <h1>Nutri<span>Scan</span> CO</h1>
-  <p class="sub">Escribe o escanea el código de barras de un alimento empacado y mira sus sellos de advertencia
+  <p class="sub">Escanea o escribe el código de barras de un alimento empacado y mira sus sellos de advertencia
     estimados y qué tan procesado es.</p>
+
+  <div class="acciones">
+    <button type="button" id="escanear">📷 Escanear</button>
+    <button type="button" id="foto" class="sec">🖼️ Tomar foto</button>
+  </div>
+  <input type="file" id="archivo" accept="image/*" capture="environment" hidden>
+  <div id="visor"><video id="video" playsinline muted></video><div class="guia"></div>
+    <button type="button" class="sec" id="cerrar">Cerrar</button></div>
+  <p id="estado"></p>
+
   <form id="f">
-    <input id="codigo" inputmode="numeric" placeholder="Código de barras, p. ej. 7702025186921" autocomplete="off">
+    <input type="text" id="codigo" inputmode="numeric" placeholder="O escribe el código, p. ej. 7702025186921" autocomplete="off">
     <button>Consultar</button>
-    <button type="button" class="sec" id="camara" hidden>Usar cámara</button>
   </form>
-  <video id="video" playsinline muted></video>
+  <button type="button" class="sec" id="instalar" hidden>⬇️ Instalar la app en este celular</button>
   <p class="ejemplos">Ejemplos: <a data-c="7702025186921">Galletas Dux</a><a data-c="7702090044584">H2OH! Limonata</a><a data-c="7702367003917">Atún en agua</a></p>
   <div id="resultado"></div>
-  <footer id="aviso"></footer>
+  <footer id="aviso">Resultados estimados con fines informativos a partir de datos colaborativos de Open Food Facts (ODbL).
+    No constituyen un concepto oficial de cumplimiento normativo. La app no guarda tus fotos ni tus consultas.</footer>
 </main>
+<script src="/static/vendor/zxing.min.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NOMBRE = {azucares:"azúcares", grasas_saturadas:"grasas saturadas", sodio:"sodio"};
 const NOVA = {1:"Sin procesar o mínimamente procesado", 2:"Ingrediente culinario procesado", 3:"Procesado", 4:"Ultraprocesado"};
+const estado = (t, error = false) => { $("#estado").textContent = t; $("#estado").className = error ? "error" : ""; };
 
+// ---------- Consulta a la API ----------
 async function consultar(codigo) {
-  codigo = codigo.replace(/\D/g, "");
+  codigo = String(codigo).replace(/\D/g, "");
   if (!codigo) return;
   $("#codigo").value = codigo;
+  estado("");
   $("#resultado").innerHTML = '<div class="tarjeta">Consultando…</div>';
   const t0 = performance.now();
   try {
@@ -74,6 +110,7 @@ async function consultar(codigo) {
     const d = await r.json();
     if (!r.ok) { $("#resultado").innerHTML = `<div class="tarjeta error">${esc(d.detail)}</div>`; return; }
     pintar(d, performance.now() - t0);
+    $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
     $("#resultado").innerHTML = '<div class="tarjeta error">No se pudo conectar con la API.</div>';
   }
@@ -88,7 +125,6 @@ function pintar(d, ms) {
   else if (activos.length) sellos = '<div class="sellos">' + activos.map((k) => `<div class="octagono">${esc(s[k].leyenda)}</div>`).join("") + "</div>";
   else sellos = '<p class="sin-sellos">No le corresponde ningún sello.</p>';
   if (noEval.length) sellos += `<p class="nota">Faltan datos para evaluar: ${noEval.map((k) => NOMBRE[k]).join(", ")}.</p>`;
-
   const m = n.modelo;
   const marc = Object.values(n.reglas.marcadores || {}).flat();
   $("#resultado").innerHTML = `
@@ -112,36 +148,95 @@ function pintar(d, ms) {
     <p class="nota">Fuente: ${d.fuente === "indice_local" ? "índice local de Open Food Facts" : "API de Open Food Facts"} ·
       respuesta en ${Math.round(ms)} ms (servidor: ${d.tiempo_ms} ms)</p>
   </div>`;
-  $("#aviso").textContent = d.aviso;
 }
 
+// ---------- Lectura del código de barras ----------
+const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e"];
+const hints = new Map();
+hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
+  ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]);
+hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+const lector = new ZXing.BrowserMultiFormatReader(hints);
+let flujo = null;
+
+function explicarErrorCamara(e) {
+  if (!window.isSecureContext) return "La cámara solo funciona si la página se abre con https://. Usa «Tomar foto» o abre el enlace https.";
+  if (e && e.name === "NotAllowedError") return "No diste permiso para usar la cámara. Actívalo en los ajustes del navegador (ícono del candado) o usa «Tomar foto».";
+  if (e && e.name === "NotFoundError") return "No se encontró una cámara en este dispositivo.";
+  return "No se pudo abrir la cámara: " + (e && e.message ? e.message : e);
+}
+
+function cerrarCamara() {
+  lector.reset();
+  if (flujo) flujo.getTracks().forEach((t) => t.stop());
+  flujo = null;
+  $("#visor").style.display = "none";
+}
+
+// 1) Escaneo en vivo: el navegador pide permiso para usar la cámara.
+$("#escanear").addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { estado(explicarErrorCamara(), true); return; }
+  estado("Pidiendo permiso para usar la cámara…");
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) { estado(explicarErrorCamara(e), true); return; }
+  const video = $("#video");
+  video.srcObject = flujo;
+  $("#visor").style.display = "block";
+  await video.play();
+  estado("Apunta al código de barras y mantenlo dentro del recuadro.");
+  if ("BarcodeDetector" in window) {               // nativo (Chrome en Android): más rápido
+    const det = new BarcodeDetector({ formats: FORMATOS });
+    const buscar = async () => {
+      if (!flujo) return;
+      const cods = await det.detect(video).catch(() => []);
+      if (cods.length) { cerrarCamara(); if (navigator.vibrate) navigator.vibrate(80); consultar(cods[0].rawValue); }
+      else requestAnimationFrame(buscar);
+    };
+    buscar();
+  } else {                                          // ZXing (iPhone, Firefox...)
+    lector.decodeFromStream(flujo, video, (res) => {
+      if (res) { cerrarCamara(); if (navigator.vibrate) navigator.vibrate(80); consultar(res.getText()); }
+    });
+  }
+});
+$("#cerrar").addEventListener("click", () => { cerrarCamara(); estado(""); });
+
+// 2) Foto: abre la cámara del celular (o la galería) y lee el código de la imagen.
+$("#foto").addEventListener("click", () => $("#archivo").click());
+$("#archivo").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  estado("Leyendo el código de barras de la foto…");
+  const url = URL.createObjectURL(f);
+  try {
+    let codigo = null;
+    if ("BarcodeDetector" in window) {
+      const cods = await new BarcodeDetector({ formats: FORMATOS }).detect(await createImageBitmap(f)).catch(() => []);
+      if (cods.length) codigo = cods[0].rawValue;
+    }
+    if (!codigo) codigo = (await lector.decodeFromImageUrl(url)).getText();
+    consultar(codigo);
+  } catch (e) {
+    estado("No encontré un código de barras en la foto. Toma la foto más de cerca, con buena luz y el código derecho.", true);
+  } finally { URL.revokeObjectURL(url); }
+});
+
+// ---------- Formulario, ejemplos y enlaces directos ----------
 $("#f").addEventListener("submit", (e) => { e.preventDefault(); consultar($("#codigo").value); });
 document.querySelectorAll(".ejemplos a").forEach((a) => a.addEventListener("click", () => consultar(a.dataset.c)));
-
-// Permite enlaces directos: /?codigo=7702025186921
 const inicial = new URLSearchParams(location.search).get("codigo");
 if (inicial) consultar(inicial);
 
-// Escaneo con cámara: solo en navegadores con BarcodeDetector (p. ej. Chrome en Android)
-if ("BarcodeDetector" in window) {
-  $("#camara").hidden = false;
-  $("#camara").addEventListener("click", async () => {
-    const video = $("#video");
-    try {
-      const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      video.srcObject = flujo; video.style.display = "block"; await video.play();
-      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
-      const buscar = async () => {
-        const cods = await det.detect(video).catch(() => []);
-        if (cods.length) {
-          flujo.getTracks().forEach((t) => t.stop()); video.style.display = "none";
-          consultar(cods[0].rawValue);
-        } else requestAnimationFrame(buscar);
-      };
-      buscar();
-    } catch (e) { alert("No se pudo abrir la cámara."); }
-  });
-}
+// ---------- PWA: instalación y funcionamiento sin conexión ----------
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+let aviso = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("#instalar").hidden = false; });
+$("#instalar").addEventListener("click", async () => {
+  if (!aviso) return;
+  aviso.prompt(); await aviso.userChoice; aviso = null; $("#instalar").hidden = true;
+});
 </script>
 </body>
 </html>

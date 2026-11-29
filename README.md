@@ -114,6 +114,27 @@ el NOVA de Open Food Facts, la probabilidad de ultraprocesado del modelo y los m
 encontrados. La regresión logística se aplica en Python puro (`src/nutriscan/modelo_ligero.py`),
 con resultados idénticos a Spark, para no arrancar Spark en cada consulta.
 
+### En el celular (PWA con cámara)
+
+La página es una **PWA**: se puede instalar en el celular como una app y funciona con la cámara.
+
+```bash
+bash celular.sh
+```
+
+El script inicia la API y abre un túnel temporal de Cloudflare que muestra un enlace
+`https://....trycloudflare.com`. Ábrelo en el celular (con datos o cualquier wifi). Hace falta
+`https` porque los navegadores solo dan acceso a la cámara en páginas seguras.
+
+- **📷 Escanear**: pide permiso para usar la cámara y lee el código en vivo.
+- **🖼️ Tomar foto**: abre la cámara del celular (o la galería) y lee el código de la foto.
+- **Instalar**: en Android, botón «Instalar la app» o menú de Chrome → «Instalar app»; en iPhone,
+  Safari → Compartir → «Agregar a pantalla de inicio».
+
+La lectura del código usa el detector nativo del navegador cuando existe (Chrome en Android) y,
+si no, la librería ZXing (`app/static/vendor/`), así que también funciona en iPhone. Las fotos no
+salen del celular: solo se envía el número del código.
+
 **Latencia** (`python -m nutriscan.latencia`, con la API corriendo; resultados en `reports/latencia.json`): mediana de 1,3 ms y máximo de 2,8 ms en 300 productos colombianos del índice local; mediana de 0,65 s y máximo de 1,1 s cuando se consulta en línea a Open Food Facts. La meta del anteproyecto era menos de 3 s.
 
 ## Tablero (Streamlit)
