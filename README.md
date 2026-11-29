@@ -135,6 +135,17 @@ La lectura del código usa el detector nativo del navegador cuando existe (Chrom
 si no, la librería ZXing (`app/static/vendor/`), así que también funciona en iPhone. Las fotos no
 salen del celular: solo se envía el número del código.
 
+### En el servidor (publicada en internet)
+
+La app también corre en un servidor propio, siempre encendida: **https://nutriscan.codefp.com**.
+Corre en un contenedor Docker (`despliegue/Dockerfile` y `despliegue/docker-compose.yml`) en el
+puerto local 3007, y un túnel de Cloudflare la publica con `https`. Para actualizarla:
+
+```bash
+bash despliegue/subir.sh               # sube código + índice (1,35 GB) y reinicia el contenedor
+bash despliegue/subir.sh --sin-indice  # solo el código (cuando el índice no cambió)
+```
+
 **Latencia** (`python -m nutriscan.latencia`, con la API corriendo; resultados en `reports/latencia.json`): mediana de 1,3 ms y máximo de 2,8 ms en 300 productos colombianos del índice local; mediana de 0,65 s y máximo de 1,1 s cuando se consulta en línea a Open Food Facts. La meta del anteproyecto era menos de 3 s.
 
 ## Tablero (Streamlit)

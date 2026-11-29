@@ -1,0 +1,13 @@
+# Uso en el servidor:  docker compose up -d --build
+# Queda en http://127.0.0.1:3007 y Cloudflare Tunnel lo publica en https://nutriscan.codefp.com
+services:
+  nutriscan:
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile
+    container_name: nutriscan_api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3007:8000"
+    volumes:
+      - ../data/api:/app/data/api:ro
