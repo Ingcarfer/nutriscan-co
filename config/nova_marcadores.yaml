@@ -1,0 +1,155 @@
+# =====================================================================
+# Marcadores de ultraprocesamiento (NOVA 4)
+#
+# Basados en los marcadores que usa Open Food Facts para asignar el grupo
+# NOVA 4 (https://world.openfoodfacts.org/nova): ingredientes de uso
+# industrial (jarabes, proteínas aisladas, almidones modificados...) y
+# aditivos "cosméticos" (colorantes, saborizantes, emulsionantes,
+# edulcorantes, espesantes...).
+#
+# Se usan para dos cosas:
+#   1. Un clasificador por REGLAS: si el texto tiene algún marcador -> NOVA 4.
+#      Es una réplica simplificada de cómo Open Food Facts calcula la etiqueta.
+#   2. Un modelo "sin marcadores": se borran estas palabras del texto antes de
+#      entrenar, para ver si el modelo aprende algo más que las reglas.
+#
+# Formato: el texto de ingredientes ya está en minúscula y sin tildes.
+# Cada entrada es el COMIENZO de una palabra (expresión regular): "emulsionante"
+# encuentra también "emulsionantes". Hay varios idiomas porque la base es mundial.
+# =====================================================================
+
+marcadores:
+  saborizantes:
+    - "aroma"           # es, it, pt, de (aroma, aromas, aromatizante)
+    - "arome"           # fr (arôme)
+    - "aromatisant"
+    - "saborizante"
+    - "saborisant"
+    - "flavo(u)?r"      # en (flavor, flavour, flavoring)
+    - "sabor artificial"
+    - "sabor natural"
+    - "potenciador de(l)? sabor"
+    - "resaltador de(l)? sabor"
+    - "exaltador"
+    - "geschmacksverstarker"
+    - "esaltatore di sapidita"
+    - "glutamat"        # glutamato, glutamate
+  colorantes:
+    - "colorante"
+    - "colorant"
+    - "colou?r"         # en (color, colour, coloring)
+    - "corante"
+    - "farbstoff"
+    - "caramelo"
+  emulsionantes:
+    - "emulsi(f|on)i?(c)?ant"   # emulsificante, emulsionante, emulsifiant
+    - "emulsifier"
+    - "emulgator"
+    - "lecitin"
+    - "lecithin"
+    - "lezithin"
+    - "mono y digliceridos"
+    - "mono(-| )? and diglycerides"
+    - "monoglycerid"
+    - "digliceridos"
+    - "polisorbato"
+    - "polysorbat"
+  edulcorantes:
+    - "edulcorant"
+    - "sweetener"
+    - "sussstoff"
+    - "sucralos"
+    - "aspartam"
+    - "acesulfam"
+    - "sacarin"
+    - "saccharin"
+    - "ciclamat"
+    - "cyclamat"
+    - "glucosidos de esteviol"
+    - "steviol"
+  azucares_industriales:
+    - "jarabe de (glucosa|maiz|fructosa|alta fructosa)"
+    - "jarabe invertido"
+    - "(glucose|corn|fructose|glucose-fructose) syrup"
+    - "high fructose"
+    - "sirop de (glucose|fructose)"
+    - "glukosesirup"
+    - "glukose-fruktose"
+    - "sciroppo di (glucosio|fruttosio)"
+    - "xarope de (glicose|frutose|milho)"
+    - "maltodextrin"
+    - "dextros"         # dextrosa, dextrose
+    - "dextrosio"
+    - "fructos"         # fructosa, fructose
+    - "fruttosio"
+    - "frutose"
+    - "azucar invertido"
+    - "invert sugar"
+    - "sucre inverti"
+    - "isoglucos"
+  proteinas_y_lacteos_industriales:
+    - "proteina aislada"
+    - "aislado de proteina"
+    - "protein isolate"
+    - "isolat de proteine"
+    - "proteina hidrolizada"
+    - "hidrolizad"
+    - "hydroly[sz]ed"
+    - "casein"          # caseína, caseinato, caseinate
+    - "suero de leche"
+    - "lactosuero"
+    - "whey"
+    - "lactoserum"
+    - "molke"
+    - "siero di latte"
+    - "soro de leite"
+    - "lactos"          # lactosa, lactose
+    - "lattosio"
+    - "proteina(s)? de (la )?leche"
+    - "milk protein"
+    - "proteines de lait"
+    - "gluten"
+  almidones_y_grasas:
+    - "almidon modificado"
+    - "modified (corn |maize |potato |tapioca )?starch"
+    - "amidon modifie"
+    - "modifizierte starke"
+    - "amido modificato"
+    - "hidrogenad"
+    - "hydrogenat"
+    - "hydrogene"
+    - "idrogenat"
+    - "interesterif"
+    - "carne mecanicamente separada"
+    - "mechanically separated"
+  espesantes_y_otros:
+    - "goma (xantana|xantan|guar|arabiga|gellan)"
+    - "(xanthan|guar|cellulose|gellan) gum"
+    - "xanthan"
+    - "carragenina"
+    - "carrageen"
+    - "carraghenan"
+    - "carboximetilcelulosa"
+    - "carboxymethyl"
+    - "espesante"
+    - "thickener"
+    - "epaississant"
+    - "verdickungsmittel"
+    - "addensant"
+    - "estabilizante"
+    - "stabili[sz]er"
+    - "stabilisant"
+    - "stabilisator"
+    - "stabilizzant"
+    - "humectante"
+    - "humectant"
+    - "glicerina"
+    - "glycerin"
+    - "glycerol"
+    - "antiaglomerante"
+    - "anti-?caking"
+    - "antiagglomerant"
+  # Números E de aditivos cosméticos: colorantes (E1xx), espesantes y
+  # emulsionantes (E4xx), potenciadores del sabor (E62x) y edulcorantes (E95x-E96x).
+  aditivos_e:
+    - "e ?-?(1[0-9]{2}|4[0-9]{2}|62[0-9]|9[56][0-9])[a-z]?(?![0-9])"

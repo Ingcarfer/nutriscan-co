@@ -78,7 +78,7 @@ Todas las pruebas deben salir en verde (`passed`).
 ## Ejecutar el flujo completo
 
 ```bash
-bash ejecutar_flujo.sh                      # descarga, bronce, plata, oro, modelos, segmentacion
+bash ejecutar_flujo.sh                      # descarga, bronce, plata, oro, modelos, comparacion, segmentacion
 bash ejecutar_flujo.sh oro modelos          # solo algunos pasos
 ```
 
@@ -87,9 +87,22 @@ Cada paso guarda su registro en `reports/logs/`. Los resultados se ven en
 `notebooks/01_eda.ipynb` y `notebooks/02_modelos.ipynb`. El informe de avance está en
 `docs/avance/` (se genera desde `avance.html` con Chrome: Imprimir → Guardar como PDF).
 
+### Comparación con las reglas NOVA
+
+`python -m nutriscan.comparacion` (incluido en el flujo) compara los modelos con un clasificador
+por reglas (marcadores de `config/nova_marcadores.yaml`) y con una regresión entrenada **sin**
+esos marcadores, en los conjuntos global, de Colombia y con ruido. Resultados en
+`reports/modelos/comparacion.csv` y en la sección 6 de `notebooks/02_modelos.ipynb`.
+
+### Validación de los sellos con empaques reales
+
+Ver `docs/validacion/INSTRUCCIONES.md`: se llena `docs/validacion/validacion_sellos.csv` con los
+sellos que trae cada empaque fotografiado y se ejecuta `PYTHONPATH=src python -m nutriscan.validacion_sellos`.
+
 ## Configuración
 
 - `config/proyecto.yaml`: rutas, tamaño de la muestra de desarrollo, países y memoria de Spark.
+- `config/nova_marcadores.yaml`: marcadores de ultraprocesamiento (NOVA 4) para las reglas.
 - `config/sellos.yaml`: umbrales de la Resolución 2492 de 2022. Si la norma cambia, se edita
   solo este archivo.
 
