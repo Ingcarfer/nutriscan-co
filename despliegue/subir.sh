@@ -6,7 +6,7 @@ set -euo pipefail
 SERVIDOR="${SERVIDOR:-dismin}"
 DESTINO="NutriScan"
 cd "$(dirname "$0")/.."
-ssh "$SERVIDOR" "mkdir -p $DESTINO/data/api"
+ssh "$SERVIDOR" "mkdir -p $DESTINO/data/api $DESTINO/data/registros"
 rsync -az --delete --exclude '__pycache__' config src app despliegue "$SERVIDOR:$DESTINO/"
 if [[ "${1:-}" != "--sin-indice" ]]; then
   rsync -az --partial --info=progress2 data/api/productos.sqlite "$SERVIDOR:$DESTINO/data/api/"

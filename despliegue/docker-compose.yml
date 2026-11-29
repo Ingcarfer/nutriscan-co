@@ -11,3 +11,4 @@ services:
       - "127.0.0.1:3007:8000"
     volumes:
       - ../data/api:/app/data/api:ro
+      - ../data/registros:/app/data/registros   # productos registrados con fotos

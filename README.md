@@ -146,6 +146,15 @@ bash despliegue/subir.sh               # sube código + índice (1,35 GB) y rein
 bash despliegue/subir.sh --sin-indice  # solo el código (cuando el índice no cambió)
 ```
 
+### Productos que no están en Open Food Facts: registro con fotos
+
+Open Food Facts es colaborativa y no tiene todos los productos (sobre todo marcas pequeñas). Si un
+código no aparece, la app ofrece **registrarlo con fotos**: tabla nutricional (obligatoria), frente
+del producto e ingredientes (opcionales). El servidor lee la tabla con **OCR** (Tesseract, en
+`src/nutriscan/ocr_tabla.py`), toma la columna "por 100 g/mL", la persona confirma o corrige los
+números y se calculan los sellos con el mismo motor. El producto queda guardado en
+`data/registros/<código>/` y aparece en las siguientes consultas.
+
 **Latencia** (`python -m nutriscan.latencia`, con la API corriendo; resultados en `reports/latencia.json`): mediana de 1,3 ms y máximo de 2,8 ms en 300 productos colombianos del índice local; mediana de 0,65 s y máximo de 1,1 s cuando se consulta en línea a Open Food Facts. La meta del anteproyecto era menos de 3 s.
 
 ## Tablero (Streamlit)
