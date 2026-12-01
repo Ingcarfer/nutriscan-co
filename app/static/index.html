@@ -47,6 +47,18 @@
               clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
               outline: 2px solid #fff; }
   .sin-sellos { color: var(--acento); font-weight:600; }
+  .veredicto { display:flex; gap:14px; align-items:center; border-radius:12px; padding:12px 14px; margin-top:14px; }
+  .veredicto .cara { font-size:3rem; line-height:1; flex:none; }
+  .veredicto b { display:block; font-size:1.2rem; }
+  .veredicto span { font-size:.9rem; }
+  .v-bien { background:#e2f2e7; color:#173d26; }
+  .v-medio { background:#fbefc9; color:#4a3a06; }
+  .v-mal { background:#f9dcd8; color:#5c1712; }
+  .v-nd { background:var(--sec); color:var(--texto); }
+  @media (prefers-color-scheme: dark) {
+    .v-bien { background:#1f3a29; color:#d5efdc; } .v-medio { background:#3d3417; color:#f6e7b8; }
+    .v-mal { background:#46201d; color:#f7d3cf; }
+  }
   .nota { color: var(--suave); font-size:.85rem; }
   .nova { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:10px; }
   .caja { border:1px solid var(--borde); border-radius:8px; padding:10px; }
@@ -138,6 +150,23 @@ async function consultar(codigo) {
   }
 }
 
+// Resumen con carita: criterio propio de NutriScan (no es parte de la norma).
+// 😟 2 o más sellos, o ultraprocesado · 😐 1 sello o NOVA 3 · 🙂 sin sellos y no ultraprocesado · 😊 sin procesar.
+function veredicto(s, n, activos, noEval) {
+  if (!s.aplica) return { clase: "v-bien", cara: "😊", titulo: "Buena opción", razon: "Alimento sin procesar o mínimamente procesado." };
+  const m = n.modelo, nova = n.open_food_facts;
+  const ultra = nova === 4 || (!nova && m && m.ultraprocesado);
+  const razones = [];
+  if (activos.length) razones.push(activos.length === 1 ? "1 sello de advertencia" : `${activos.length} sellos de advertencia`);
+  if (nova === 4) razones.push("ultraprocesado (NOVA 4)");
+  else if (ultra) razones.push(`probablemente ultraprocesado (${Math.round(m.probabilidad_ultraprocesado * 100)} % según nuestro modelo)`);
+  else if (nova === 3) razones.push("procesado (NOVA 3)");
+  if (activos.length >= 2 || ultra) return { clase: "v-mal", cara: "😟", titulo: "Mejor evitar", razon: razones.join(" y ") + "." };
+  if (activos.length === 1 || nova === 3) return { clase: "v-medio", cara: "😐", titulo: "Con moderación", razon: razones.join(" y ") + "." };
+  if (noEval.length || (!nova && !m)) return { clase: "v-nd", cara: "❔", titulo: "Sin datos suficientes", razon: "Faltan datos de la tabla nutricional o de los ingredientes." };
+  return { clase: "v-bien", cara: "🙂", titulo: "Sin alertas", razon: "Sin sellos de advertencia y no es ultraprocesado." };
+}
+
 function pintar(d, ms) {
   const p = d.producto, s = d.sellos, n = d.nova;
   const activos = ["azucares","grasas_saturadas","grasas_trans","sodio","edulcorantes"].filter((k) => s[k].sello);
@@ -147,6 +176,7 @@ function pintar(d, ms) {
   else if (activos.length) sellos = '<div class="sellos">' + activos.map((k) => `<div class="octagono">${esc(s[k].leyenda)}</div>`).join("") + "</div>";
   else sellos = '<p class="sin-sellos">No le corresponde ningún sello.</p>';
   if (noEval.length) sellos += `<p class="nota">Faltan datos para evaluar: ${noEval.map((k) => NOMBRE[k]).join(", ")}.</p>`;
+  const v = veredicto(s, n, activos, noEval);
   const m = n.modelo;
   const marc = Object.values(n.reglas.marcadores || {}).flat();
   $("#resultado").innerHTML = `
@@ -156,6 +186,9 @@ function pintar(d, ms) {
       <div><h2>${esc(p.nombre || "Producto sin nombre")}</h2>
       <div class="meta">${[p.marca, p.categoria, "código " + d.codigo].filter(Boolean).map(esc).join(" · ")}</div></div>
     </div>
+    <div class="veredicto ${v.clase}" role="status"><div class="cara" aria-hidden="true">${v.cara}</div>
+      <div><b>${v.titulo}</b><span>${esc(v.razon)}</span></div></div>
+    <p class="nota">Resumen orientativo de NutriScan con los sellos y el nivel de procesamiento; no reemplaza la etiqueta.</p>
     <h3>Sellos de advertencia estimados (Res. 2492 de 2022)</h3>
     ${sellos}
     <h3>Nivel de procesamiento</h3>
