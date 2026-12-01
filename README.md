@@ -60,11 +60,8 @@ source .venv/bin/activate           # lo activa (hacerlo cada vez que abras una 
 pip install -r requirements.txt     # instala las librerías
 ```
 
-Para la red neuronal (Bloque 4), si se entrena en el PC y no en Colab:
-
-```bash
-pip install -r requirements-ml.txt --index-url https://download.pytorch.org/whl/cpu
-```
+La red neuronal usa el perceptrón multicapa de Spark MLlib, así que no necesita librerías extra.
+Todo el proyecto corre en un PC local (no se usó Google Colab ni Databricks).
 
 ## Verificar que todo funciona
 
