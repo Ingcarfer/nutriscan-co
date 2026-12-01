@@ -1,0 +1,156 @@
+codigo_barras,producto,datos,fuente,sello,empaque,motor,acierto
+7702024059561,Milo leche malteada 180 ml,off,capa_oro,azucares,True,True,True
+7702024059561,Milo leche malteada 180 ml,off,capa_oro,grasas_saturadas,False,True,False
+7702024059561,Milo leche malteada 180 ml,off,capa_oro,grasas_trans,False,False,True
+7702024059561,Milo leche malteada 180 ml,off,capa_oro,sodio,False,False,True
+7702024059561,Milo leche malteada 180 ml,off,capa_oro,edulcorantes,False,,
+7702024059561,Milo leche malteada 180 ml,tabla,tabla_anotada,azucares,True,True,True
+7702024059561,Milo leche malteada 180 ml,tabla,tabla_anotada,grasas_saturadas,False,True,False
+7702024059561,Milo leche malteada 180 ml,tabla,tabla_anotada,grasas_trans,False,False,True
+7702024059561,Milo leche malteada 180 ml,tabla,tabla_anotada,sodio,False,False,True
+7702024059561,Milo leche malteada 180 ml,tabla,tabla_anotada,edulcorantes,False,,
+7754487001663,Ajinomen sopa gallina criolla,off,capa_oro,azucares,False,,
+7754487001663,Ajinomen sopa gallina criolla,off,capa_oro,grasas_saturadas,True,True,True
+7754487001663,Ajinomen sopa gallina criolla,off,capa_oro,grasas_trans,False,False,True
+7754487001663,Ajinomen sopa gallina criolla,off,capa_oro,sodio,True,True,True
+7754487001663,Ajinomen sopa gallina criolla,off,capa_oro,edulcorantes,False,,
+7754487001663,Ajinomen sopa gallina criolla,tabla,tabla_anotada,azucares,False,,
+7754487001663,Ajinomen sopa gallina criolla,tabla,tabla_anotada,grasas_saturadas,True,True,True
+7754487001663,Ajinomen sopa gallina criolla,tabla,tabla_anotada,grasas_trans,False,False,True
+7754487001663,Ajinomen sopa gallina criolla,tabla,tabla_anotada,sodio,True,True,True
+7754487001663,Ajinomen sopa gallina criolla,tabla,tabla_anotada,edulcorantes,False,,
+7707151782061,Gaseosa Colombiana 1.75 L,tabla,tabla_anotada,azucares,True,True,True
+7707151782061,Gaseosa Colombiana 1.75 L,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7707151782061,Gaseosa Colombiana 1.75 L,tabla,tabla_anotada,grasas_trans,False,False,True
+7707151782061,Gaseosa Colombiana 1.75 L,tabla,tabla_anotada,sodio,False,False,True
+7707151782061,Gaseosa Colombiana 1.75 L,tabla,tabla_anotada,edulcorantes,True,,
+7702007045413,Tosh Crunchy cereal yogurt griego,off,capa_oro,azucares,True,True,True
+7702007045413,Tosh Crunchy cereal yogurt griego,off,capa_oro,grasas_saturadas,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,off,capa_oro,grasas_trans,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,off,capa_oro,sodio,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,off,capa_oro,edulcorantes,False,,
+7702007045413,Tosh Crunchy cereal yogurt griego,tabla,tabla_anotada,azucares,True,True,True
+7702007045413,Tosh Crunchy cereal yogurt griego,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,tabla,tabla_anotada,grasas_trans,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,tabla,tabla_anotada,sodio,False,False,True
+7702007045413,Tosh Crunchy cereal yogurt griego,tabla,tabla_anotada,edulcorantes,False,,
+,Zucaritas 260 g,tabla,tabla_anotada,azucares,True,True,True
+,Zucaritas 260 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+,Zucaritas 260 g,tabla,tabla_anotada,grasas_trans,False,False,True
+,Zucaritas 260 g,tabla,tabla_anotada,sodio,False,False,True
+,Zucaritas 260 g,tabla,tabla_anotada,edulcorantes,False,,
+7702103123787,Froot Loops 250 g,off,capa_oro,azucares,True,,
+7702103123787,Froot Loops 250 g,off,capa_oro,grasas_saturadas,False,,
+7702103123787,Froot Loops 250 g,off,capa_oro,grasas_trans,False,,
+7702103123787,Froot Loops 250 g,off,capa_oro,sodio,False,,
+7702103123787,Froot Loops 250 g,off,capa_oro,edulcorantes,False,,
+7702103123787,Froot Loops 250 g,tabla,tabla_anotada,azucares,True,True,True
+7702103123787,Froot Loops 250 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702103123787,Froot Loops 250 g,tabla,tabla_anotada,grasas_trans,False,False,True
+7702103123787,Froot Loops 250 g,tabla,tabla_anotada,sodio,False,False,True
+7702103123787,Froot Loops 250 g,tabla,tabla_anotada,edulcorantes,False,,
+,Corn Flakes El Original 200 g,tabla,tabla_anotada,azucares,False,False,True
+,Corn Flakes El Original 200 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+,Corn Flakes El Original 200 g,tabla,tabla_anotada,grasas_trans,False,False,True
+,Corn Flakes El Original 200 g,tabla,tabla_anotada,sodio,False,False,True
+,Corn Flakes El Original 200 g,tabla,tabla_anotada,edulcorantes,False,,
+7702025147915,Galletas Ducales,off,capa_oro,azucares,False,False,True
+7702025147915,Galletas Ducales,off,capa_oro,grasas_saturadas,True,True,True
+7702025147915,Galletas Ducales,off,capa_oro,grasas_trans,False,False,True
+7702025147915,Galletas Ducales,off,capa_oro,sodio,True,True,True
+7702025147915,Galletas Ducales,off,capa_oro,edulcorantes,False,False,True
+7702025147915,Galletas Ducales,tabla,tabla_anotada,azucares,False,False,True
+7702025147915,Galletas Ducales,tabla,tabla_anotada,grasas_saturadas,True,True,True
+7702025147915,Galletas Ducales,tabla,tabla_anotada,grasas_trans,False,False,True
+7702025147915,Galletas Ducales,tabla,tabla_anotada,sodio,True,True,True
+7702025147915,Galletas Ducales,tabla,tabla_anotada,edulcorantes,False,False,True
+7705326011404,Pan blanco 350 g,off,capa_oro,azucares,False,True,False
+7705326011404,Pan blanco 350 g,off,capa_oro,grasas_saturadas,False,False,True
+7705326011404,Pan blanco 350 g,off,capa_oro,grasas_trans,False,False,True
+7705326011404,Pan blanco 350 g,off,capa_oro,sodio,False,False,True
+7705326011404,Pan blanco 350 g,off,capa_oro,edulcorantes,False,,
+7705326011404,Pan blanco 350 g,tabla,tabla_anotada,azucares,False,False,True
+7705326011404,Pan blanco 350 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7705326011404,Pan blanco 350 g,tabla,tabla_anotada,grasas_trans,False,False,True
+7705326011404,Pan blanco 350 g,tabla,tabla_anotada,sodio,False,False,True
+7705326011404,Pan blanco 350 g,tabla,tabla_anotada,edulcorantes,False,,
+,Ponqué Casero sabor vainilla,tabla,tabla_anotada,azucares,True,True,True
+,Ponqué Casero sabor vainilla,tabla,tabla_anotada,grasas_saturadas,True,True,True
+,Ponqué Casero sabor vainilla,tabla,tabla_anotada,grasas_trans,False,False,True
+,Ponqué Casero sabor vainilla,tabla,tabla_anotada,sodio,False,False,True
+,Ponqué Casero sabor vainilla,tabla,tabla_anotada,edulcorantes,False,,
+,Ponqué Ramo tradicional,tabla,tabla_anotada,azucares,True,True,True
+,Ponqué Ramo tradicional,tabla,tabla_anotada,grasas_saturadas,True,True,True
+,Ponqué Ramo tradicional,tabla,tabla_anotada,grasas_trans,False,False,True
+,Ponqué Ramo tradicional,tabla,tabla_anotada,sodio,False,False,True
+,Ponqué Ramo tradicional,tabla,tabla_anotada,edulcorantes,False,,
+7500810044445,Takis Intense Nacho,tabla,tabla_anotada,azucares,False,False,True
+7500810044445,Takis Intense Nacho,tabla,tabla_anotada,grasas_saturadas,True,True,True
+7500810044445,Takis Intense Nacho,tabla,tabla_anotada,grasas_trans,False,False,True
+7500810044445,Takis Intense Nacho,tabla,tabla_anotada,sodio,True,True,True
+7500810044445,Takis Intense Nacho,tabla,tabla_anotada,edulcorantes,False,,
+7702025148554,Tosh crackers fusión de cereales,tabla,tabla_anotada,azucares,False,False,True
+7702025148554,Tosh crackers fusión de cereales,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702025148554,Tosh crackers fusión de cereales,tabla,tabla_anotada,grasas_trans,False,False,True
+7702025148554,Tosh crackers fusión de cereales,tabla,tabla_anotada,sodio,True,True,True
+7702025148554,Tosh crackers fusión de cereales,tabla,tabla_anotada,edulcorantes,False,,
+7702177010167,Tangelo Citrus Punch 1 L,tabla,tabla_anotada,azucares,True,True,True
+7702177010167,Tangelo Citrus Punch 1 L,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702177010167,Tangelo Citrus Punch 1 L,tabla,tabla_anotada,grasas_trans,False,False,True
+7702177010167,Tangelo Citrus Punch 1 L,tabla,tabla_anotada,sodio,False,False,True
+7702177010167,Tangelo Citrus Punch 1 L,tabla,tabla_anotada,edulcorantes,True,,
+7702001155149,Yogurt Finesse fresa 180 g,off,capa_oro,azucares,False,True,False
+7702001155149,Yogurt Finesse fresa 180 g,off,capa_oro,grasas_saturadas,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,off,capa_oro,grasas_trans,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,off,capa_oro,sodio,False,True,False
+7702001155149,Yogurt Finesse fresa 180 g,off,capa_oro,edulcorantes,True,True,True
+7702001155149,Yogurt Finesse fresa 180 g,tabla,tabla_anotada,azucares,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,tabla,tabla_anotada,grasas_trans,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,tabla,tabla_anotada,sodio,False,False,True
+7702001155149,Yogurt Finesse fresa 180 g,tabla,tabla_anotada,edulcorantes,True,True,True
+7702177019245,Bebida de almendras original 1 L,off,capa_oro,azucares,True,True,True
+7702177019245,Bebida de almendras original 1 L,off,capa_oro,grasas_saturadas,False,False,True
+7702177019245,Bebida de almendras original 1 L,off,capa_oro,grasas_trans,False,False,True
+7702177019245,Bebida de almendras original 1 L,off,capa_oro,sodio,True,True,True
+7702177019245,Bebida de almendras original 1 L,off,capa_oro,edulcorantes,False,False,True
+7702177019245,Bebida de almendras original 1 L,tabla,tabla_anotada,azucares,True,True,True
+7702177019245,Bebida de almendras original 1 L,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702177019245,Bebida de almendras original 1 L,tabla,tabla_anotada,grasas_trans,False,False,True
+7702177019245,Bebida de almendras original 1 L,tabla,tabla_anotada,sodio,True,True,True
+7702177019245,Bebida de almendras original 1 L,tabla,tabla_anotada,edulcorantes,False,False,True
+7702189057617,De Todito Natural,off,capa_oro,azucares,False,False,True
+7702189057617,De Todito Natural,off,capa_oro,grasas_saturadas,False,False,True
+7702189057617,De Todito Natural,off,capa_oro,grasas_trans,False,False,True
+7702189057617,De Todito Natural,off,capa_oro,sodio,False,False,True
+7702189057617,De Todito Natural,off,capa_oro,edulcorantes,False,False,True
+7702189057617,De Todito Natural,tabla,tabla_anotada,azucares,False,False,True
+7702189057617,De Todito Natural,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7702189057617,De Todito Natural,tabla,tabla_anotada,grasas_trans,False,False,True
+7702189057617,De Todito Natural,tabla,tabla_anotada,sodio,False,False,True
+7702189057617,De Todito Natural,tabla,tabla_anotada,edulcorantes,False,False,True
+7702914222020,Colaciones Panderitos,tabla,tabla_anotada,azucares,True,True,True
+7702914222020,Colaciones Panderitos,tabla,tabla_anotada,grasas_saturadas,True,True,True
+7702914222020,Colaciones Panderitos,tabla,tabla_anotada,grasas_trans,False,False,True
+7702914222020,Colaciones Panderitos,tabla,tabla_anotada,sodio,False,False,True
+7702914222020,Colaciones Panderitos,tabla,tabla_anotada,edulcorantes,False,,
+0038000184949,Pringles crema y cebolla,off,capa_oro,azucares,False,False,True
+0038000184949,Pringles crema y cebolla,off,capa_oro,grasas_saturadas,,True,
+0038000184949,Pringles crema y cebolla,off,capa_oro,grasas_trans,False,False,True
+0038000184949,Pringles crema y cebolla,off,capa_oro,sodio,True,True,True
+0038000184949,Pringles crema y cebolla,off,capa_oro,edulcorantes,False,False,True
+0038000184949,Pringles crema y cebolla,tabla,tabla_anotada,azucares,False,False,True
+0038000184949,Pringles crema y cebolla,tabla,tabla_anotada,grasas_saturadas,,True,
+0038000184949,Pringles crema y cebolla,tabla,tabla_anotada,grasas_trans,False,False,True
+0038000184949,Pringles crema y cebolla,tabla,tabla_anotada,sodio,True,True,True
+0038000184949,Pringles crema y cebolla,tabla,tabla_anotada,edulcorantes,False,False,True
+,Agua Cristal con gas 600 ml,tabla,tabla_anotada,azucares,False,,
+,Agua Cristal con gas 600 ml,tabla,tabla_anotada,grasas_saturadas,False,,
+,Agua Cristal con gas 600 ml,tabla,tabla_anotada,grasas_trans,False,,
+,Agua Cristal con gas 600 ml,tabla,tabla_anotada,sodio,False,False,True
+,Agua Cristal con gas 600 ml,tabla,tabla_anotada,edulcorantes,False,,
+7708387573355,Jamón ahumado 200 g,tabla,tabla_anotada,azucares,False,False,True
+7708387573355,Jamón ahumado 200 g,tabla,tabla_anotada,grasas_saturadas,False,False,True
+7708387573355,Jamón ahumado 200 g,tabla,tabla_anotada,grasas_trans,False,False,True
+7708387573355,Jamón ahumado 200 g,tabla,tabla_anotada,sodio,True,True,True
+7708387573355,Jamón ahumado 200 g,tabla,tabla_anotada,edulcorantes,False,,

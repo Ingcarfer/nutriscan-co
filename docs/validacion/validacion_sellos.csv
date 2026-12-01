@@ -1,1 +1,22 @@
 codigo_barras,producto,marca,sello_azucares,sello_grasas_saturadas,sello_grasas_trans,sello_sodio,sello_edulcorantes,foto,energia_kcal_100g,azucares_g_100g,grasa_saturada_g_100g,grasa_trans_g_100g,sodio_mg_100g,es_bebida,notas
+7702024059561,Milo leche malteada 180 ml,Nestlé,si,no,no,no,no,f03 f07 f06,71,4.2,0.9,0,59,si,azúcares = azúcares añadidos de la tabla
+7754487001663,Ajinomen sopa gallina criolla,Ajinomoto,no,si,no,si,no,f09 f08 f11,58,,1.1,0,284,no,tabla por 100 g de producto preparado; no reporta azúcares
+7707151782061,Gaseosa Colombiana 1.75 L,Postobón,si,no,no,no,si,f16 f13,20,4.9,0,0,8.9,si,
+7702007045413,Tosh Crunchy cereal yogurt griego,Tosh,si,no,no,no,no,f15 f17 f18,412,22,4.0,0,190,no,
+,Zucaritas 260 g,Kellogg's,si,no,no,no,no,f20 f19,388,40,0.2,0,290,no,código de barras no fotografiado
+7702103123787,Froot Loops 250 g,Kellogg's,si,no,no,no,no,f23 f28,400,38,1.8,0,169,no,
+,Corn Flakes El Original 200 g,Kellogg's,no,no,no,no,no,f27 f30,374,7.5,0.2,0,297,no,código de barras no fotografiado
+7702025147915,Galletas Ducales,Noel,no,si,no,si,no,f31 f32 f33,470,6.8,7.4,0,518,no,
+7705326011404,Pan blanco 350 g,Bimbo,no,no,no,no,no,f35 f34 f36,257,4.1,0.8,0,206,no,
+,Ponqué Casero sabor vainilla,Bimbo,si,si,no,no,no,f37 f40,411,19,6.6,0,247,no,código de barras no fotografiado
+,Ponqué Ramo tradicional,Ramo,si,si,no,no,no,f41 f42,367,25,5.0,0,268,no,código de barras no fotografiado
+7500810044445,Takis Intense Nacho,Barcel,no,si,no,si,no,f45 f48 f50,521,1.2,6.9,0,637,no,
+7702025148554,Tosh crackers fusión de cereales,Tosh,no,no,no,si,no,f49 f51 f52,438,8.7,3.9,0,478,no,
+7702177010167,Tangelo Citrus Punch 1 L,Alquería,si,no,no,no,si,f58 f55 f56,20,4.3,0,0,18,si,último dígito del código corregido con el dígito de control (foto borrosa)
+7702001155149,Yogurt Finesse fresa 180 g,Alpina,no,no,no,no,si,f59 f60 f62,44,0,0,0,38,no,
+7702177019245,Bebida de almendras original 1 L,Alquería,si,no,no,si,no,f61 f64 f63,25,3.0,0.1,0,42,si,
+7702189057617,De Todito Natural,PepsiCo,no,no,no,no,no,f66 f67 f70,536,0.1,5.2,0,230,no,
+7702914222020,Colaciones Panderitos,Ramo,si,si,no,no,no,f69 f72 f71,491,16,19,0,204,no,
+0038000184949,Pringles crema y cebolla,Pringles,no,nd,no,si,no,f73 f74 f76,515,0.9,8.2,0.192,469,no,solo se ve el sello de sodio en las fotos; el de grasas saturadas no se puede confirmar
+,Agua Cristal con gas 600 ml,Postobón,no,no,no,no,no,f01 f05,0,0,0,0,0,si,código de barras no fotografiado
+7708387573355,Jamón ahumado 200 g,Del Castillo,no,no,no,si,no,f12 f14,108,0,1.1,0,838,no,tabla tomada del registro hecho con la app (OCR confirmado por el usuario)

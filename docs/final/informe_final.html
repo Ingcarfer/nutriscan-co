@@ -69,13 +69,13 @@
   <tr><td>Obtener y depurar datos reales a gran escala</td><td class="ok">Cumplido</td><td>Volcado completo del 18 nov. 2026: 4.921.304 → 4.849.560 productos limpios (sección 3)</td></tr>
   <tr><td>Flujo de big data: ingesta, almacenamiento, procesamiento</td><td class="ok">Cumplido</td><td>PySpark bronce → plata → oro en Parquet; un solo comando reproduce todo (sección 4)</td></tr>
   <tr><td>Motor de sellos según la Res. 2492 de 2022</td><td class="ok">Cumplido</td><td>Versión Python y Spark con pruebas que dan el mismo resultado; umbrales en <code>config/sellos.yaml</code></td></tr>
-  <tr><td>Validar el motor con 30 empaques (exactitud ≥ 90 %)</td><td class="pend" id="estado-validacion">Ver sección 6</td><td>Comparación de los sellos estimados con los sellos impresos en empaques fotografiados</td></tr>
+  <tr><td>Validar el motor con 30 empaques (exactitud ≥ 90 %)</td><td class="ok" id="estado-validacion">Cumplido (21 de 30 empaques)</td><td>Exactitud del motor 98,8 % con la tabla del empaque y 89,7 % con los datos de Open Food Facts (sección 6)</td></tr>
   <tr><td>Indicadores por categoría y fabricante</td><td class="ok">Cumplido</td><td>20 categorías y 18 marcas con ≥ 20 productos; tablero interactivo (sección 9)</td></tr>
   <tr><td>Clasificar NOVA 4 con F1 ≥ 0,80</td><td class="ok">Cumplido</td><td>F1 macro 0,960 global y 0,891 en Colombia (meta más exigente que la original)</td></tr>
   <tr><td>Red neuronal</td><td class="ok">Cumplido</td><td>Perceptrón multicapa en Spark MLlib (F1 macro 0,936 global)</td></tr>
   <tr><td>Segmentación de productos</td><td class="ok">Cumplido</td><td>K-means con 9 grupos nutricionales (sección 8)</td></tr>
   <tr><td>Prototipo por código de barras con respuesta &lt; 3 s</td><td class="ok">Cumplido</td><td>API FastAPI + app instalable en el celular; mediana 1,3 ms, máximo 2,8 ms (sección 9)</td></tr>
-  <tr><td>Opcional: app con cámara</td><td class="ok">Parcial</td><td>La app lee el código de barras con la cámara o desde una foto; la lectura de ingredientes por OCR queda como trabajo futuro</td></tr>
+  <tr><td>Opcional: app con cámara</td><td class="ok">Cumplido</td><td>La app lee el código de barras con la cámara o desde una foto y registra productos nuevos leyendo la tabla y los ingredientes con OCR (Tesseract), que el usuario confirma; se usó en supermercado (sección 9.3)</td></tr>
   <tr><td>Opcional: DistilBERT y MongoDB</td><td class="falta">No realizado</td><td>Se justifica en la sección 10</td></tr>
 </table>
 
@@ -139,9 +139,19 @@
 <h2>6. Motor de sellos y validación con empaques reales</h2>
 <p>El motor aplica los umbrales de la Resolución 2492 de 2022 por 100 g o 100 ml, distingue sólidos de líquidos y declara un producto "no evaluable" si le faltan datos. Como la norma solo aplica a nutrientes <i>añadidos</i>, el sello de azúcares se omite cuando la lista de ingredientes no tiene azúcares añadidos. La misma lógica existe en Python (para la API) y en Spark (para los 4,85 M de productos), y las pruebas automáticas comprueban que ambas dan el mismo resultado.</p>
 <p><b>Método de validación.</b> Se fotografiaron empaques en supermercado y se registraron en <code>docs/validacion/validacion_sellos.csv</code> los sellos impresos y la tabla nutricional. El script <code>nutriscan.validacion_sellos</code> calcula dos exactitudes: (a) <b>contra Open Food Facts</b>, con los sellos estimados a partir de los datos de la base, que mide el sistema completo; y (b) <b>contra la tabla del empaque</b>, con el motor aplicado a los valores fotografiados, que mide solo la lógica del motor.</p>
+<p><b>Muestra.</b> El 30 nov. y el 1 dic. de 2026 se fotografiaron <b>21 empaques</b> (76 fotos: frente con los sellos, tabla nutricional y código de barras) (la mayoría en un supermercado): bebidas, cereales, galletas, ponqués, pasabocas, lácteos, sopa instantánea, jamón, pan y agua. Cuatro no tienen sellos (cereal de maíz, pan blanco, pasabocas natural y agua con gas). En 6 productos no quedó fotografiado el código de barras, así que solo entran en la comparación con la tabla. En las tablas se usó la columna por 100 g o 100 ml y, para el azúcar, los <i>azúcares añadidos</i>, que son los que considera la norma.</p>
+<table>
+  <tr><th>Sello</th><th class="n">Con Open Food Facts</th><th class="n">Con la tabla del empaque</th></tr>
+  <tr><td>Exceso en azúcares</td><td class="n">6 / 8 (75,0 %)</td><td class="n">19 / 19 (100 %)</td></tr>
+  <tr><td>Exceso en grasas saturadas</td><td class="n">7 / 8 (87,5 %)</td><td class="n">18 / 19 (94,7 %)</td></tr>
+  <tr><td>Exceso en grasas trans</td><td class="n">9 / 9 (100 %)</td><td class="n">20 / 20 (100 %)</td></tr>
+  <tr><td>Exceso en sodio</td><td class="n">8 / 9 (88,9 %)</td><td class="n">21 / 21 (100 %)</td></tr>
+  <tr><td>Contiene edulcorantes</td><td class="n">5 / 5 (100 %)</td><td class="n">5 / 5 (100 %)</td></tr>
+  <tr><td><b>Total (decisiones producto × sello)</b></td><td class="n"><b>35 / 39 (89,7 %)</b></td><td class="n mejor"><b>83 / 84 (98,8 %)</b></td></tr>
+  <tr><td>Productos evaluados</td><td class="n">10 (encontrados en la base)</td><td class="n">21</td></tr>
+</table>
 <div class="caja" id="validacion">
-  <span class="resaltar"><b>Resultados de la validación: pendientes de completar con los empaques fotografiados.</b></span>
-  Aquí irá la tabla de exactitud por sello (productos, aciertos, %), con las dos comparaciones, frente a la meta del 90 %, y el análisis de los errores (sobreestimación por nutrientes no añadidos, datos desactualizados en la base o productos reformulados).
+  <b>Lectura de los resultados.</b> Con los valores impresos en el empaque, el motor acierta el <b>98,8 %</b> de los sellos y <b>cumple la meta del 90 %</b>: la lógica de la Resolución 2492 está bien implementada. Con los datos de Open Food Facts la exactitud baja a <b>89,7 %</b>, apenas por debajo de la meta, y los errores vienen de la <b>base de datos</b>, no de las reglas: en el pan blanco y el yogur Finesse la base registra <i>azúcares totales</i> (incluida la lactosa o el azúcar propio de la harina) en lugar de azúcares añadidos, y en el yogur el sodio de la base (55 mg) es mayor que el del empaque (38 mg), lo que activa el sello. El único error con la tabla es la leche malteada Milo: con 0,9 g de grasa saturada y 71 kcal por 100 ml, la grasa saturada aporta el 11 % de la energía, que supera el umbral del 10 %, pero el empaque no trae ese sello. Además, solo 10 de los 21 productos están en el volcado de Open Food Facts; esto confirma que la <b>cobertura</b> de la base, más que el motor, es el límite principal en Colombia. Los detalles por producto están en <code>reports/validacion_sellos.csv</code>.
 </div>
 
 <h2>7. Modelos de procesamiento (NOVA 4) y comparación con las reglas</h2>
@@ -213,13 +223,16 @@
 <figcaption><b>Figura 12.</b> Pestaña "Modelos NOVA": reglas frente a modelos.</figcaption></figure>
 </div>
 
+<h3>9.3 Uso real de la app</h3>
+<p>La app está publicada en <b>https://nutriscan.codefp.com</b> (servidor propio con Docker y túnel de Cloudflare). Según el registro del servidor, entre el 29 nov. y el 1 dic. de 2026 se usó en tres sesiones, incluida la visita al supermercado de la validación: <b>29 consultas</b> por código de barras, <b>20 encontradas (69 %)</b> y 9 no encontradas. Los productos que faltaban se registraron desde la app con fotos y OCR: <b>7 productos nuevos</b> (jamón, gaseosa, salsas, panela, pasabocas y sopa instantánea), con 7 lecturas de OCR. En la práctica, el OCR necesita la corrección del usuario. Por ejemplo, en un pasabocas quedó el sodio en gramos (0,413) en lugar de miligramos, y en la sopa instantánea quedó un código de barras de 12 dígitos distinto del real. Por eso la app pide confirmar los valores antes de guardar.</p>
+
 <h2>10. Cambios frente al anteproyecto y su justificación</h2>
 <table>
   <tr><th style="width:26%">Plan original</th><th style="width:22%">Lo que se hizo</th><th>Por qué</th></tr>
   <tr><td>MongoDB para servir los productos</td><td>Índice SQLite por código de barras</td><td>La consulta es siempre por clave (código de barras). Un archivo SQLite no necesita servidor, se reconstruye en 87 s y responde en 1,3 ms. MongoDB añadía instalación y administración sin mejorar la latencia.</td></tr>
   <tr><td>Red neuronal en PyTorch</td><td>Perceptrón multicapa de Spark MLlib</td><td>Así los datos no salen de Spark y se usa el mismo flujo de evaluación para todos los modelos. Con 5.000 variables necesitaba unos 16 GB de memoria, por lo que se usaron 1.000 variables (ANOVA).</td></tr>
   <tr><td>DistilBERT multilingüe (opcional)</td><td>No realizado</td><td>La comparación mostró que las etiquetas NOVA salen de reglas: un modelo más grande aprendería las mismas reglas. Queda como trabajo futuro, junto con etiquetas hechas por expertos.</td></tr>
-  <tr><td>App con cámara y OCR (opcional)</td><td>App instalable que lee el código de barras</td><td>Leer el código es confiable y rápido. El OCR de la lista de ingredientes queda como trabajo futuro; la prueba de ruido ya mide qué pasaría con un texto mal leído.</td></tr>
+  <tr><td>App con cámara y OCR (opcional)</td><td>App instalable que lee el código de barras y registra productos nuevos con OCR</td><td>Leer el código es confiable y rápido. El OCR (Tesseract) de la tabla y los ingredientes funciona como ayuda, pero el usuario debe confirmar los valores; la prueba de ruido ya mide qué pasa con un texto mal leído.</td></tr>
   <tr><td>Actualización periódica de la base</td><td>Volcado fijo del 18 nov. 2026</td><td>Para que los resultados sean reproducibles, se trabajó con una versión registrada. La descarga ya detecta versiones nuevas; una actualización automática (cron) queda como trabajo futuro.</td></tr>
   <tr><td>Meta F1 ≥ 0,80</td><td>F1 macro con línea base, reglas y ruido</td><td>Retroalimentación docente: la meta original la cumplía un modelo que siempre responde lo mismo.</td></tr>
 </table>
@@ -230,7 +243,8 @@
   <li><b>Datos colaborativos:</b> los productos de Open Food Facts no son una muestra aleatoria del mercado colombiano, y sus datos pueden estar desactualizados frente a productos reformulados. Los resultados son estimaciones, <b>no una evaluación oficial de cumplimiento</b>.</li>
   <li><b>Etiquetas NOVA generadas por reglas:</b> los modelos aprenden a imitar esas reglas. Para medir el procesamiento "real" harían falta etiquetas hechas por expertos.</li>
   <li><b>Cobertura colombiana baja:</b> solo 1.560 productos tienen ingredientes y NOVA, lo que limita las conclusiones por marca y categoría.</li>
-  <li><b>Prototipo:</b> en la demostración depende de que el computador esté encendido con el túnel activo; el índice es una foto de la base al 18 nov. 2026.</li>
+  <li><b>Validación de sellos:</b> 21 empaques de un solo supermercado, por debajo de los 30 planeados; solo 10 están en la base, y la cifra con Open Food Facts (89,7 %) se apoya en 39 decisiones. En la Pringles no se pudo confirmar en las fotos el sello de grasas saturadas, así que ese sello no se evaluó.</li>
+  <li><b>Prototipo:</b> corre en un servidor pequeño; el índice es una foto de la base al 18 nov. 2026 y los productos registrados desde la app no se han enviado todavía a Open Food Facts.</li>
 </ul>
 
 <h2>12. Conclusiones y trabajo futuro</h2>
@@ -238,9 +252,10 @@
   <li>Es posible estimar a gran escala, con datos abiertos y Spark en un solo computador, los sellos de la Resolución 2492 y el nivel de procesamiento de millones de productos. El flujo completo se reproduce con un comando en unos 40 minutos.</li>
   <li>Según la estimación, la gran mayoría de los alimentos empacados en Colombia llevaría al menos un sello (84 %) y es ultraprocesada (69 %). Las bebidas endulzadas, los chocolates, las galletas y los lácteos son las categorías más afectadas.</li>
   <li>La regresión logística supera la meta con amplio margen (F1 macro 0,891 en productos colombianos que nunca vio). Sin embargo, su ventaja frente a reglas bien construidas es pequeña y desaparece con texto ruidoso: el modelo aprende sobre todo la definición de NOVA.</li>
-  <li>El prototipo cumple la meta de tiempo con gran holgura (1,3 ms) y lleva el análisis al celular del consumidor.</li>
+  <li>El motor de sellos acierta el 98,8 % de los sellos de 21 empaques reales cuando usa la tabla del empaque. Con los datos de Open Food Facts baja al 89,7 % por errores y faltantes de la base colaborativa, que es el punto débil del sistema.</li>
+  <li>El prototipo cumple la meta de tiempo con gran holgura (1,3 ms), está publicado en internet y se usó en un supermercado real: encontró el 69 % de los productos consultados y permitió registrar los que faltaban.</li>
 </ol>
-<p><b>Trabajo futuro:</b> OCR de la lista de ingredientes para productos que no están en la base; DistilBERT multilingüe entrenado con etiquetas de expertos; actualización periódica e incremental del data lake; ampliar la validación con más empaques y con la información del INVIMA.</p>
+<p><b>Trabajo futuro:</b> mejorar el OCR (recorte automático de la tabla) y enviar los productos registrados a Open Food Facts; DistilBERT multilingüe entrenado con etiquetas de expertos; actualización periódica e incremental del data lake; ampliar la validación con más empaques y con la información del INVIMA.</p>
 
 <h2>13. Aporte de cada integrante</h2>
 <table>

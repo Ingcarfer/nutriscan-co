@@ -25,7 +25,7 @@ Guarden las fotos en `docs/validacion/fotos/`, con el código de barras como nom
 
 | Columna | Qué poner | Obligatoria |
 |---|---|---|
-| `codigo_barras` | Los números del código de barras, sin espacios | Sí |
+| `codigo_barras` | Los números del código de barras, sin espacios (si no se ve, se deja vacío y el producto solo se evalúa con la tabla) | Recomendada |
 | `producto`, `marca` | Nombre y marca | Sí |
 | `sello_azucares` | `si` si el empaque trae "EXCESO EN AZÚCARES", si no `no` | Sí |
 | `sello_grasas_saturadas` | `si` / `no` | Sí |

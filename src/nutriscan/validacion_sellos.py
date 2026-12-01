@@ -104,19 +104,23 @@ def producto_desde_tabla(fila: dict, base: dict | None) -> dict | None:
 
 
 def main(ruta_csv: Path = CSV):
-    df = pd.read_csv(ruta_csv, dtype={"codigo_barras": str}).dropna(subset=["codigo_barras"])
-    df["codigo_barras"] = df["codigo_barras"].str.replace(r"\D", "", regex=True)
+    # Se aceptan filas sin código de barras legible: solo se evalúan con la tabla anotada.
+    df = pd.read_csv(ruta_csv, dtype={"codigo_barras": str}).dropna(subset=["producto"])
+    df["codigo_barras"] = df["codigo_barras"].fillna("").str.replace(r"\D", "", regex=True)
     if df.empty:
         print(f"La plantilla {ruta_csv} está vacía: primero llénenla (ver INSTRUCCIONES.md).")
         return
-    oro = buscar_en_oro(df["codigo_barras"].tolist())
+    oro = buscar_en_oro([c for c in df["codigo_barras"] if c])
 
     filas, comp = [], {"off": [], "tabla": []}
     for fila in df.to_dict("records"):
         cod = fila["codigo_barras"]
         reales = {s: a_booleano(fila.get(f"sello_{s}")) for s in SELLOS}
-        base, fuente = (oro[cod], "capa_oro") if cod in oro else (consultar_api(cod), "api")
-        if base is None:
+        if not cod:
+            base, fuente = None, "sin_codigo"
+        else:
+            base, fuente = (oro[cod], "capa_oro") if cod in oro else (consultar_api(cod), "api")
+        if base is None and cod:
             fuente = "no_encontrado"
         for tipo, prod in [("off", base), ("tabla", producto_desde_tabla(fila, base))]:
             if prod is None:
