@@ -213,6 +213,7 @@ const FOTOS_REG = [
   { campo: "ingredientes", ico: "🧾", titulo: "Lista de ingredientes", nota: "Opcional · sirve para saber si es ultraprocesado" },
 ];
 let fotosReg = {};
+let datosReg = { nombre: "", marca: "" };
 
 // Las fotos del celular pesan varios MB: se reducen antes de enviarlas (más rápido con datos móviles).
 async function reducir(archivo, lado = 2000) {
@@ -228,6 +229,7 @@ async function reducir(archivo, lado = 2000) {
 
 function ofrecerRegistro(codigo) {
   fotosReg = {};
+  datosReg = { nombre: "", marca: "" };
   $("#resultado").innerHTML = `
   <div class="tarjeta">
     <h2 style="margin:0">Este producto todavía no está en la base</h2>
@@ -237,6 +239,10 @@ function ofrecerRegistro(codigo) {
       <label id="lbl-${f.campo}"><span class="ico">${f.ico}</span>
         <span><b>${f.titulo}</b><small>${f.nota}</small></span>
         <input type="file" accept="image/*" capture="environment" data-campo="${f.campo}" hidden></label>`).join("")}
+    </div>
+    <div class="valores">
+      <label class="ancho">Nombre del producto (opcional)<input type="text" id="reg-nombre" maxlength="120" autocomplete="off"></label>
+      <label class="ancho">Marca (opcional)<input type="text" id="reg-marca" maxlength="60" autocomplete="off"></label>
     </div>
     <button type="button" id="leer" class="boton-ancho" disabled>Leer las fotos</button>
     <p id="estado-reg" class="nota"></p>
@@ -251,7 +257,10 @@ function ofrecerRegistro(codigo) {
     lbl.querySelector(".ico, img").outerHTML = `<img src="${URL.createObjectURL(fotosReg[campo])}" alt="">`;
     $("#leer").disabled = !fotosReg.tabla;
   }));
-  $("#leer").addEventListener("click", () => leerFotos(codigo));
+  $("#leer").addEventListener("click", () => {
+    datosReg = { nombre: $("#reg-nombre").value.trim(), marca: $("#reg-marca").value.trim() };
+    leerFotos(codigo);
+  });
   $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -289,8 +298,8 @@ function confirmar(codigo, d) {
       ${CAMPOS.map(([k, t]) => `<label>${t}<input type="number" inputmode="decimal" step="any" min="0" name="${k}"
           value="${v[k] ?? ""}" class="${v[k] === null ? "falta" : ""}"></label>`).join("")}
       <label class="check"><input type="checkbox" name="es_bebida" ${v.es_bebida ? "checked" : ""}> Es una bebida</label>
-      <label class="ancho">Nombre del producto (opcional)<input type="text" name="nombre" maxlength="120"></label>
-      <label class="ancho">Marca (opcional)<input type="text" name="marca" maxlength="60" autocomplete="off"></label>
+      <label class="ancho">Nombre del producto (opcional)<input type="text" name="nombre" maxlength="120" value="${esc(datosReg.nombre)}"></label>
+      <label class="ancho">Marca (opcional)<input type="text" name="marca" maxlength="60" autocomplete="off" value="${esc(datosReg.marca)}"></label>
       <label class="ancho">Ingredientes ${d.ingredientes ? "(leídos de la foto)" : "(opcional)"}
         <textarea name="ingredientes" rows="3" maxlength="3000">${esc(d.ingredientes || "")}</textarea></label>
       <button class="ancho">✅ Confirmar y ver los sellos</button>

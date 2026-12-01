@@ -126,7 +126,8 @@ def analizar(p: dict) -> dict:
 
 @app.get("/", include_in_schema=False)
 def pagina():
-    return FileResponse(ESTATICOS / "index.html")
+    # Sin caché: así el celular siempre recibe la última versión de la app.
+    return FileResponse(ESTATICOS / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/sw.js", include_in_schema=False)

@@ -1,7 +1,7 @@
 // Service worker de NutriScan CO: guarda la "cáscara" de la app (página, íconos y
 // lector de códigos) para que abra rápido y aun sin conexión. Las consultas de
 // productos siempre van a la red, porque necesitan la API.
-const CACHE = "nutriscan-v2";
+const CACHE = "nutriscan-v3";
 const CASCARA = ["/", "/manifest.webmanifest", "/static/vendor/zxing.min.js",
                  "/static/icono-192.png", "/static/icono-512.png", "/static/apple-touch-icon.png"];
 
