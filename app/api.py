@@ -74,15 +74,16 @@ def variantes(codigo: str) -> list[str]:
 
 
 def buscar_producto(codigo: str, en_linea: bool) -> tuple[dict | None, str | None]:
+    # Primero los registros confirmados por usuarios (más recientes y revisados contra el empaque).
+    for c in variantes(codigo):
+        p = leer_registro(c)
+        if p:
+            return p, "registro"
     if _con is not None:
         for c in variantes(codigo):
             p = buscar(c, _con)
             if p:
                 return p, "indice_local"
-    for c in variantes(codigo):
-        p = leer_registro(c)
-        if p:
-            return p, "registro"
     if en_linea:
         url = cargar_proyecto()["fuente"]["api_url"].format(codigo=codigo)
         try:
