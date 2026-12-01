@@ -290,6 +290,7 @@ function confirmar(codigo, d) {
           value="${v[k] ?? ""}" class="${v[k] === null ? "falta" : ""}"></label>`).join("")}
       <label class="check"><input type="checkbox" name="es_bebida" ${v.es_bebida ? "checked" : ""}> Es una bebida</label>
       <label class="ancho">Nombre del producto (opcional)<input type="text" name="nombre" maxlength="120"></label>
+      <label class="ancho">Marca (opcional)<input type="text" name="marca" maxlength="60" autocomplete="off"></label>
       <label class="ancho">Ingredientes ${d.ingredientes ? "(leídos de la foto)" : "(opcional)"}
         <textarea name="ingredientes" rows="3" maxlength="3000">${esc(d.ingredientes || "")}</textarea></label>
       <button class="ancho">✅ Confirmar y ver los sellos</button>
@@ -300,6 +301,7 @@ function confirmar(codigo, d) {
     const f = new FormData(ev.target), cuerpo = { es_bebida: f.get("es_bebida") === "on" };
     for (const [k] of CAMPOS) cuerpo[k] = f.get(k) === "" ? null : Number(f.get(k));
     cuerpo.nombre = f.get("nombre") || null;
+    cuerpo.marca = f.get("marca") || null;
     cuerpo.ingredientes = f.get("ingredientes") || null;
     const r = await fetch(`/registrar/${codigo}`, { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
