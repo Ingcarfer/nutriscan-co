@@ -14,7 +14,7 @@ PY=.venv/bin/python
 mkdir -p reports/logs
 
 PASOS=("$@")
-[ ${#PASOS[@]} -eq 0 ] && PASOS=(descarga bronce plata oro modelos segmentacion)
+[ ${#PASOS[@]} -eq 0 ] && PASOS=(descarga bronce plata oro modelos comparacion segmentacion modelo_ligero indice)
 
 for paso in "${PASOS[@]}"; do
   log="reports/logs/${paso}.log"

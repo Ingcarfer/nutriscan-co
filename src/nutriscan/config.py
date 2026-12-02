@@ -33,6 +33,18 @@ def cargar_sellos() -> dict:
     return _leer_yaml("sellos.yaml")
 
 
+@lru_cache
+def cargar_marcadores_nova() -> dict:
+    """Marcadores de ultraprocesamiento (NOVA 4) por grupo."""
+    return _leer_yaml("nova_marcadores.yaml")["marcadores"]
+
+
+@lru_cache
+def cargar_modificadores_nova() -> list[str]:
+    """Palabras que acompañan a un marcador ("natural", "artificial")."""
+    return _leer_yaml("nova_marcadores.yaml").get("modificadores", [])
+
+
 def ruta(capa: str) -> Path:
     """Ruta absoluta de una capa del data lake: raw, bronze, silver, gold o reportes."""
     return RAIZ / cargar_proyecto()["rutas"][capa]

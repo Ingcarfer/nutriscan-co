@@ -1,0 +1,65 @@
+{
+  "productos_en_plantilla": 21,
+  "encontrados_en_open_food_facts": 10,
+  "meta": 0.9,
+  "con_datos_open_food_facts": {
+    "productos": 10,
+    "decisiones_evaluadas": 39,
+    "exactitud": 0.8974,
+    "cumple_meta_90": false,
+    "productos_todos_los_sellos_bien": 3,
+    "productos_con_los_5_sellos_evaluables": 4,
+    "por_sello": {
+      "azucares": {
+        "exactitud": 0.75,
+        "evaluados": 8
+      },
+      "grasas_saturadas": {
+        "exactitud": 0.875,
+        "evaluados": 8
+      },
+      "grasas_trans": {
+        "exactitud": 1.0,
+        "evaluados": 9
+      },
+      "sodio": {
+        "exactitud": 0.8889,
+        "evaluados": 9
+      },
+      "edulcorantes": {
+        "exactitud": 1.0,
+        "evaluados": 5
+      }
+    }
+  },
+  "con_tabla_anotada": {
+    "productos": 21,
+    "decisiones_evaluadas": 84,
+    "exactitud": 0.9881,
+    "cumple_meta_90": true,
+    "productos_todos_los_sellos_bien": 4,
+    "productos_con_los_5_sellos_evaluables": 4,
+    "por_sello": {
+      "azucares": {
+        "exactitud": 1.0,
+        "evaluados": 19
+      },
+      "grasas_saturadas": {
+        "exactitud": 0.9474,
+        "evaluados": 19
+      },
+      "grasas_trans": {
+        "exactitud": 1.0,
+        "evaluados": 20
+      },
+      "sodio": {
+        "exactitud": 1.0,
+        "evaluados": 21
+      },
+      "edulcorantes": {
+        "exactitud": 1.0,
+        "evaluados": 5
+      }
+    }
+  }
+}

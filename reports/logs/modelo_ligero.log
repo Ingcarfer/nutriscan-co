@@ -1,0 +1,12 @@
+=== modelo_ligero: inicio 2026-11-28 23:43:01 ===
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Modelo exportado a /home/ingcarfer/Documentos/base  de datos/anteproyecto/nutriscan-co/app/modelo_nova.json (266 KB)
+{
+  "productos": 2633,
+  "misma_clase_pct": 100.0,
+  "diferencia_max_probabilidad": 0.0,
+  "diferencia_media_probabilidad": 0.0
+}
+=== modelo_ligero: fin 2026-11-28 23:43:19 ===

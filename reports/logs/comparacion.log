@@ -1,0 +1,58 @@
+=== comparacion: inicio 2026-11-28 23:58:55 ===
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+global                   reglas               F1=0.949 F1macro=0.924
+global                   regresion_logistica  F1=0.973 F1macro=0.960
+global                   red_neuronal         F1=0.956 F1macro=0.935
+global                   rl_sin_marcadores    F1=0.918 F1macro=0.880
+colombia                 reglas               F1=0.931 F1macro=0.864
+colombia                 regresion_logistica  F1=0.938 F1macro=0.891
+colombia                 red_neuronal         F1=0.914 F1macro=0.837
+colombia                 rl_sin_marcadores    F1=0.910 F1macro=0.833
+global_errores_10        reglas               F1=0.942 F1macro=0.915
+global_errores_10        regresion_logistica  F1=0.962 F1macro=0.945
+global_errores_10        red_neuronal         F1=0.947 F1macro=0.923
+global_errores_10        rl_sin_marcadores    F1=0.910 F1macro=0.871
+colombia_errores_10      reglas               F1=0.931 F1macro=0.867
+colombia_errores_10      regresion_logistica  F1=0.933 F1macro=0.884
+colombia_errores_10      red_neuronal         F1=0.912 F1macro=0.839
+colombia_errores_10      rl_sin_marcadores    F1=0.903 F1macro=0.824
+global_errores_20        reglas               F1=0.931 F1macro=0.901
+global_errores_20        regresion_logistica  F1=0.948 F1macro=0.926
+global_errores_20        red_neuronal         F1=0.935 F1macro=0.908
+global_errores_20        rl_sin_marcadores    F1=0.901 F1macro=0.861
+colombia_errores_20      reglas               F1=0.926 F1macro=0.863
+colombia_errores_20      regresion_logistica  F1=0.924 F1macro=0.873
+colombia_errores_20      red_neuronal         F1=0.905 F1macro=0.833
+colombia_errores_20      rl_sin_marcadores    F1=0.897 F1macro=0.818
+global_errores_30        reglas               F1=0.918 F1macro=0.887
+global_errores_30        regresion_logistica  F1=0.931 F1macro=0.906
+global_errores_30        red_neuronal         F1=0.922 F1macro=0.892
+global_errores_30        rl_sin_marcadores    F1=0.887 F1macro=0.846
+colombia_errores_30      reglas               F1=0.921 F1macro=0.860
+colombia_errores_30      regresion_logistica  F1=0.914 F1macro=0.862
+colombia_errores_30      red_neuronal         F1=0.893 F1macro=0.814
+colombia_errores_30      rl_sin_marcadores    F1=0.893 F1macro=0.817
+global_errores_50        reglas               F1=0.881 F1macro=0.845
+global_errores_50        regresion_logistica  F1=0.880 F1macro=0.849
+global_errores_50        red_neuronal         F1=0.880 F1macro=0.845
+global_errores_50        rl_sin_marcadores    F1=0.843 F1macro=0.803
+colombia_errores_50      reglas               F1=0.898 F1macro=0.831
+colombia_errores_50      regresion_logistica  F1=0.876 F1macro=0.818
+colombia_errores_50      red_neuronal         F1=0.860 F1macro=0.782
+colombia_errores_50      rl_sin_marcadores    F1=0.868 F1macro=0.794
+global_truncado_50       reglas               F1=0.780 F1macro=0.752
+global_truncado_50       regresion_logistica  F1=0.790 F1macro=0.764
+global_truncado_50       red_neuronal         F1=0.785 F1macro=0.757
+global_truncado_50       rl_sin_marcadores    F1=0.799 F1macro=0.767
+colombia_truncado_50     reglas               F1=0.868 F1macro=0.803
+colombia_truncado_50     regresion_logistica  F1=0.839 F1macro=0.782
+colombia_truncado_50     red_neuronal         F1=0.848 F1macro=0.778
+colombia_truncado_50     rl_sin_marcadores    F1=0.848 F1macro=0.779
+{
+  "proporcion_entrenamiento_con_marcador": 0.6612,
+  "segundos_rl_sin_marcadores": 75.3,
+  "segundos_total": 268.9
+}
+=== comparacion: fin 2026-11-29 00:03:26 ===

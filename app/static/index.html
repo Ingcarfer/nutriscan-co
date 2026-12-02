@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriScan CO</title>
+<meta name="description" content="Sellos de advertencia y nivel de procesamiento (NOVA) de alimentos empacados, por código de barras.">
+<meta name="theme-color" content="#2f7d4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icono-192.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NutriScan">
+<style>
+  :root { --fondo:#f6f7f4; --tarjeta:#fff; --texto:#1d2320; --suave:#5d6862; --borde:#dfe3dd;
+          --acento:#2f7d4f; --acento-texto:#fff; --rojo:#b3261e; --chip:#eef2ec; --sec:#e6ebe5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#141816; --tarjeta:#1e2421; --texto:#e8ece9; --suave:#a3ada7; --borde:#333b37;
+            --acento:#4caf74; --acento-texto:#0d1a12; --rojo:#ef6b62; --chip:#2a322e; --sec:#2a322e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--fondo); color:var(--texto); line-height:1.45; }
+  main { max-width: 760px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px 48px; }
+  h1 { margin:0 0 4px; font-size: 1.7rem; } h1 span { color: var(--acento); }
+  .sub { color: var(--suave); margin: 0 0 16px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=text] { flex:1 1 220px; min-width:0; font-size:1.1rem; padding:12px; border:1px solid var(--borde);
+          border-radius:10px; background:var(--tarjeta); color:var(--texto); }
+  button { font-size:1rem; padding:12px 16px; border:0; border-radius:10px; background:var(--acento);
+           color:var(--acento-texto); cursor:pointer; font-weight:600; }
+  button.sec { background:var(--sec); color:var(--texto); }
+  .acciones { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px; }
+  .acciones button { padding:14px 10px; }
+  #instalar { width:100%; margin-top:8px; }
+  .ejemplos { margin:12px 0 0; font-size:.9rem; color:var(--suave); }
+  .ejemplos a { color: var(--acento); cursor:pointer; margin-right:12px; text-decoration: underline; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:18px; margin-top:16px; }
+  .cabecera { display:flex; gap:16px; align-items:center; }
+  .cabecera img { width:84px; height:84px; object-fit:contain; border-radius:8px; background:#fafafa; flex:none; }
+  .cabecera h2 { margin:0; font-size:1.25rem; }
+  .meta { color: var(--suave); font-size:.9rem; }
+  h3 { margin: 18px 0 8px; font-size:1rem; }
+  .sellos { display:flex; flex-wrap:wrap; gap:10px; }
+  .octagono { width:100px; height:100px; background:#000; color:#fff; display:flex; align-items:center;
+              justify-content:center; text-align:center; font-weight:800; font-size:.7rem; padding:12px;
+              clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+              outline: 2px solid #fff; }
+  .sin-sellos { color: var(--acento); font-weight:600; }
+  .veredicto { display:flex; gap:14px; align-items:center; border-radius:12px; padding:12px 14px; margin-top:14px; }
+  .veredicto .cara { font-size:3rem; line-height:1; flex:none; }
+  .veredicto b { display:block; font-size:1.2rem; }
+  .veredicto span { font-size:.9rem; }
+  .v-bien { background:#e2f2e7; color:#173d26; }
+  .v-medio { background:#fbefc9; color:#4a3a06; }
+  .v-mal { background:#f9dcd8; color:#5c1712; }
+  .v-nd { background:var(--sec); color:var(--texto); }
+  @media (prefers-color-scheme: dark) {
+    .v-bien { background:#1f3a29; color:#d5efdc; } .v-medio { background:#3d3417; color:#f6e7b8; }
+    .v-mal { background:#46201d; color:#f7d3cf; }
+  }
+  .nota { color: var(--suave); font-size:.85rem; }
+  .nova { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:10px; }
+  .caja { border:1px solid var(--borde); border-radius:8px; padding:10px; }
+  .caja b { display:block; font-size:1.3rem; }
+  .barra { height:8px; background:var(--sec); border-radius:4px; overflow:hidden; margin-top:6px; }
+  .barra div { height:100%; background: var(--rojo); }
+  .chips span { display:inline-block; background:var(--chip); border-radius:12px; padding:2px 9px; margin:2px; font-size:.82rem; }
+  .error { color: var(--rojo); }
+  #visor { position:relative; margin-top:12px; display:none; }
+  #visor video { width:100%; max-height:340px; object-fit:cover; border-radius:12px; background:#000; display:block; }
+  #visor .guia { position:absolute; left:12%; right:12%; top:38%; height:24%; border:3px solid rgba(255,255,255,.85);
+                 border-radius:10px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); pointer-events:none; }
+  #visor button { position:absolute; right:8px; top:8px; padding:6px 12px; }
+  #estado { margin:10px 0 0; font-size:.9rem; color:var(--suave); min-height:1.2em; }
+  footer { margin-top:24px; font-size:.8rem; color:var(--suave); }
+  .fotos { display:grid; gap:8px; margin-top:12px; }
+  .fotos label { display:flex; align-items:center; gap:12px; border:1px dashed var(--borde); border-radius:10px;
+                 padding:10px 12px; cursor:pointer; background:var(--fondo); }
+  .fotos label.lista { border-style:solid; border-color:var(--acento); }
+  .fotos img { width:52px; height:52px; object-fit:cover; border-radius:6px; flex:none; background:var(--sec); }
+  .fotos .ico { width:52px; height:52px; display:flex; align-items:center; justify-content:center; font-size:1.6rem;
+                border-radius:6px; background:var(--sec); flex:none; }
+  .fotos small { display:block; color:var(--suave); }
+  .valores { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px; }
+  .valores label { font-size:.85rem; color:var(--suave); display:flex; flex-direction:column; gap:3px; }
+  .valores input, .valores textarea { font-size:1rem; padding:9px; border:1px solid var(--borde); border-radius:8px;
+                 background:var(--tarjeta); color:var(--texto); width:100%; font-family:inherit; }
+  .valores input.falta { border-color: var(--rojo); }
+  .valores input[type=text] { flex: none; }
+  .valores .ancho { grid-column: 1 / -1; }
+  .valores .check { flex-direction:row; align-items:center; gap:8px; color:var(--texto); }
+  .valores .check input { width:auto; }
+  .boton-ancho { width:100%; margin-top:12px; }
+  button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nutri<span>Scan</span> CO</h1>
+  <p class="sub">Escanea o escribe el código de barras de un alimento empacado y mira sus sellos de advertencia
+    estimados y qué tan procesado es.</p>
+
+  <div class="acciones">
+    <button type="button" id="escanear">📷 Escanear</button>
+    <button type="button" id="foto" class="sec">🖼️ Tomar foto</button>
+  </div>
+  <input type="file" id="archivo" accept="image/*" capture="environment" hidden>
+  <div id="visor"><video id="video" playsinline muted></video><div class="guia"></div>
+    <button type="button" class="sec" id="cerrar">Cerrar</button></div>
+  <p id="estado"></p>
+
+  <form id="f">
+    <input type="text" id="codigo" inputmode="numeric" placeholder="O escribe el código, p. ej. 7702025186921" autocomplete="off">
+    <button>Consultar</button>
+  </form>
+  <button type="button" class="sec" id="instalar" hidden>⬇️ Instalar la app en este celular</button>
+  <p class="ejemplos">Ejemplos: <a data-c="7702025186921">Galletas Dux</a><a data-c="7702090044584">H2OH! Limonata</a><a data-c="7702367003917">Atún en agua</a></p>
+  <div id="resultado"></div>
+  <footer id="aviso">Resultados estimados con fines informativos a partir de datos colaborativos de Open Food Facts (ODbL).
+    No constituyen un concepto oficial de cumplimiento normativo. La app no guarda tus consultas; solo si registras un producto nuevo se guardan sus fotos de la etiqueta.</footer>
+</main>
+<script src="/static/vendor/zxing.min.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOMBRE = {azucares:"azúcares", grasas_saturadas:"grasas saturadas", sodio:"sodio"};
+const NOVA = {1:"Sin procesar o mínimamente procesado", 2:"Ingrediente culinario procesado", 3:"Procesado", 4:"Ultraprocesado"};
+const FUENTE = {indice_local: "índice local de Open Food Facts", api_open_food_facts: "API de Open Food Facts",
+                registro: "registrado con fotos de la etiqueta (valores leídos con OCR y confirmados)"};
+const estado = (t, error = false) => { $("#estado").textContent = t; $("#estado").className = error ? "error" : ""; };
+
+// ---------- Consulta a la API ----------
+async function consultar(codigo) {
+  codigo = String(codigo).replace(/\D/g, "");
+  if (!codigo) return;
+  $("#codigo").value = codigo;
+  estado("");
+  $("#resultado").innerHTML = '<div class="tarjeta">Consultando…</div>';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`/producto/${codigo}`);
+    const d = await r.json();
+    if (r.status === 404) { ofrecerRegistro(codigo); return; }
+    if (!r.ok) { $("#resultado").innerHTML = `<div class="tarjeta error">${esc(d.detail)}</div>`; return; }
+    pintar(d, performance.now() - t0);
+    $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    $("#resultado").innerHTML = '<div class="tarjeta error">No se pudo conectar con la API.</div>';
+  }
+}
+
+// Resumen con carita: criterio propio de NutriScan (no es parte de la norma).
+// 😟 2 o más sellos, o ultraprocesado · 😐 1 sello o NOVA 3 · 🙂 sin sellos y no ultraprocesado · 😊 sin procesar.
+function veredicto(s, n, activos, noEval) {
+  if (!s.aplica) return { clase: "v-bien", cara: "😊", titulo: "Buena opción", razon: "Alimento sin procesar o mínimamente procesado." };
+  const m = n.modelo, nova = n.open_food_facts;
+  const ultra = nova === 4 || (!nova && m && m.ultraprocesado);
+  const razones = [];
+  if (activos.length) razones.push(activos.length === 1 ? "1 sello de advertencia" : `${activos.length} sellos de advertencia`);
+  if (nova === 4) razones.push("ultraprocesado (NOVA 4)");
+  else if (ultra) razones.push(`probablemente ultraprocesado (${Math.round(m.probabilidad_ultraprocesado * 100)} % según nuestro modelo)`);
+  else if (nova === 3) razones.push("procesado (NOVA 3)");
+  if (activos.length >= 2 || ultra) return { clase: "v-mal", cara: "😟", titulo: "Mejor evitar", razon: razones.join(" y ") + "." };
+  if (activos.length === 1 || nova === 3) return { clase: "v-medio", cara: "😐", titulo: "Con moderación", razon: razones.join(" y ") + "." };
+  if (noEval.length || (!nova && !m)) return { clase: "v-nd", cara: "❔", titulo: "Sin datos suficientes", razon: "Faltan datos de la tabla nutricional o de los ingredientes." };
+  return { clase: "v-bien", cara: "🙂", titulo: "Sin alertas", razon: "Sin sellos de advertencia y no es ultraprocesado." };
+}
+
+function pintar(d, ms) {
+  const p = d.producto, s = d.sellos, n = d.nova;
+  const activos = ["azucares","grasas_saturadas","grasas_trans","sodio","edulcorantes"].filter((k) => s[k].sello);
+  const noEval = ["azucares","grasas_saturadas","sodio"].filter((k) => s[k].sello === null);
+  let sellos;
+  if (!s.aplica) sellos = '<p class="sin-sellos">No aplica: producto sin procesar (NOVA 1).</p>';
+  else if (activos.length) sellos = '<div class="sellos">' + activos.map((k) => `<div class="octagono">${esc(s[k].leyenda)}</div>`).join("") + "</div>";
+  else sellos = '<p class="sin-sellos">No le corresponde ningún sello.</p>';
+  if (noEval.length) sellos += `<p class="nota">Faltan datos para evaluar: ${noEval.map((k) => NOMBRE[k]).join(", ")}.</p>`;
+  const v = veredicto(s, n, activos, noEval);
+  const m = n.modelo;
+  const marc = Object.values(n.reglas.marcadores || {}).flat();
+  $("#resultado").innerHTML = `
+  <div class="tarjeta">
+    <div class="cabecera">
+      ${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}
+      <div><h2>${esc(p.nombre || "Producto sin nombre")}</h2>
+      <div class="meta">${[p.marca, p.categoria, "código " + d.codigo].filter(Boolean).map(esc).join(" · ")}</div></div>
+    </div>
+    <div class="veredicto ${v.clase}" role="status"><div class="cara" aria-hidden="true">${v.cara}</div>
+      <div><b>${v.titulo}</b><span>${esc(v.razon)}</span></div></div>
+    <p class="nota">Resumen orientativo de NutriScan con los sellos y el nivel de procesamiento; no reemplaza la etiqueta.</p>
+    <h3>Sellos de advertencia estimados (Res. 2492 de 2022)</h3>
+    ${sellos}
+    <h3>Nivel de procesamiento</h3>
+    <div class="nova">
+      <div class="caja">Open Food Facts<b>${n.open_food_facts ? "NOVA " + n.open_food_facts : "Sin dato"}</b>
+        <span class="nota">${esc(NOVA[n.open_food_facts] || "")}</span></div>
+      <div class="caja">Nuestro modelo<b>${m ? Math.round(m.probabilidad_ultraprocesado * 100) + " %" : "Sin ingredientes"}</b>
+        <span class="nota">probabilidad de ultraprocesado</span>
+        ${m ? `<div class="barra"><div style="width:${m.probabilidad_ultraprocesado * 100}%"></div></div>` : ""}</div>
+    </div>
+    ${marc.length ? `<p class="nota">Marcadores de ultraprocesamiento en los ingredientes:</p><div class="chips">${marc.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    <p class="nota">Fuente: ${FUENTE[d.fuente] || d.fuente}${ms ? ` · respuesta en ${Math.round(ms)} ms (servidor: ${d.tiempo_ms} ms)` : ""}</p>
+  </div>`;
+}
+
+// ---------- Registro de un producto nuevo con fotos ----------
+// Si el producto no está en ninguna base, se piden fotos de la etiqueta. El servidor lee
+// la tabla nutricional con OCR, la persona confirma los números y se calculan los sellos.
+const FOTOS_REG = [
+  { campo: "tabla", ico: "📋", titulo: "Tabla nutricional", nota: "Obligatoria · que se vea completa y derecha" },
+  { campo: "producto", ico: "📦", titulo: "Frente del producto", nota: "Opcional" },
+  { campo: "ingredientes", ico: "🧾", titulo: "Lista de ingredientes", nota: "Opcional · sirve para saber si es ultraprocesado" },
+];
+let fotosReg = {};
+let datosReg = { nombre: "", marca: "" };
+
+// Las fotos del celular pesan varios MB: se reducen antes de enviarlas (más rápido con datos móviles).
+async function reducir(archivo, lado = 2000) {
+  try {
+    const img = await createImageBitmap(archivo, { imageOrientation: "from-image" });
+    const f = Math.min(1, lado / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+  } catch (e) { return archivo; }
+}
+
+function ofrecerRegistro(codigo) {
+  fotosReg = {};
+  datosReg = { nombre: "", marca: "" };
+  $("#resultado").innerHTML = `
+  <div class="tarjeta">
+    <h2 style="margin:0">Este producto todavía no está en la base</h2>
+    <p class="nota">Código ${esc(codigo)}. Open Food Facts es una base colaborativa y aún no lo tiene.
+      <b>Regístralo con fotos</b> y calculamos sus sellos: leemos la tabla nutricional automáticamente.</p>
+    <div class="fotos">${FOTOS_REG.map((f) => `
+      <label id="lbl-${f.campo}"><span class="ico">${f.ico}</span>
+        <span><b>${f.titulo}</b><small>${f.nota}</small></span>
+        <input type="file" accept="image/*" capture="environment" data-campo="${f.campo}" hidden></label>`).join("")}
+    </div>
+    <div class="valores">
+      <label class="ancho">Nombre del producto (opcional)<input type="text" id="reg-nombre" maxlength="120" autocomplete="off"></label>
+      <label class="ancho">Marca (opcional)<input type="text" id="reg-marca" maxlength="60" autocomplete="off"></label>
+    </div>
+    <button type="button" id="leer" class="boton-ancho" disabled>Leer las fotos</button>
+    <p id="estado-reg" class="nota"></p>
+  </div>`;
+  document.querySelectorAll(".fotos input").forEach((inp) => inp.addEventListener("change", async (ev) => {
+    const archivo = ev.target.files[0];
+    if (!archivo) return;
+    const campo = ev.target.dataset.campo;
+    fotosReg[campo] = await reducir(archivo);
+    const lbl = $("#lbl-" + campo);
+    lbl.classList.add("lista");
+    lbl.querySelector(".ico, img").outerHTML = `<img src="${URL.createObjectURL(fotosReg[campo])}" alt="">`;
+    $("#leer").disabled = !fotosReg.tabla;
+  }));
+  $("#leer").addEventListener("click", () => {
+    datosReg = { nombre: $("#reg-nombre").value.trim(), marca: $("#reg-marca").value.trim() };
+    leerFotos(codigo);
+  });
+  $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function leerFotos(codigo) {
+  const datos = new FormData();
+  for (const [campo, blob] of Object.entries(fotosReg)) datos.append(campo, blob, campo + ".jpg");
+  $("#leer").disabled = true;
+  $("#estado-reg").textContent = "Subiendo las fotos y leyendo la tabla… (puede tardar unos segundos)";
+  try {
+    const r = await fetch(`/registrar/${codigo}/leer`, { method: "POST", body: datos });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Error del servidor");
+    confirmar(codigo, d);
+  } catch (e) {
+    $("#estado-reg").textContent = "No se pudieron leer las fotos: " + e.message;
+    $("#leer").disabled = false;
+  }
+}
+
+const CAMPOS = [
+  ["energia_kcal", "Calorías (kcal)"], ["sugars_100g", "Azúcares (g)"], ["saturated_fat_100g", "Grasa saturada (g)"],
+  ["trans_fat_100g", "Grasa trans (g)"], ["sodio_mg_100g", "Sodio (mg)"],
+];
+
+function confirmar(codigo, d) {
+  const v = d.valores;
+  const faltan = CAMPOS.filter(([k]) => v[k] === null).length;
+  $("#resultado").innerHTML = `
+  <div class="tarjeta">
+    <h2 style="margin:0">Revisa lo que leí</h2>
+    <p class="nota">Valores <b>por 100 ${v.es_bebida ? "mL" : "g"}</b> (no por porción). ${faltan
+      ? `No pude leer ${faltan} dato(s): están en rojo. Escríbelos mirando la etiqueta o déjalos vacíos.`
+      : "Compáralos con la etiqueta y corrige si alguno no coincide."}</p>
+    <form id="fc" class="valores">
+      ${CAMPOS.map(([k, t]) => `<label>${t}<input type="number" inputmode="decimal" step="any" min="0" name="${k}"
+          value="${v[k] ?? ""}" class="${v[k] === null ? "falta" : ""}"></label>`).join("")}
+      <label class="check"><input type="checkbox" name="es_bebida" ${v.es_bebida ? "checked" : ""}> Es una bebida</label>
+      <label class="ancho">Nombre del producto (opcional)<input type="text" name="nombre" maxlength="120" value="${esc(datosReg.nombre)}"></label>
+      <label class="ancho">Marca (opcional)<input type="text" name="marca" maxlength="60" autocomplete="off" value="${esc(datosReg.marca)}"></label>
+      <label class="ancho">Ingredientes ${d.ingredientes ? "(leídos de la foto)" : "(opcional)"}
+        <textarea name="ingredientes" rows="3" maxlength="3000">${esc(d.ingredientes || "")}</textarea></label>
+      <button class="ancho">✅ Confirmar y ver los sellos</button>
+    </form>
+  </div>`;
+  $("#fc").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target), cuerpo = { es_bebida: f.get("es_bebida") === "on" };
+    for (const [k] of CAMPOS) cuerpo[k] = f.get(k) === "" ? null : Number(f.get(k));
+    cuerpo.nombre = f.get("nombre") || null;
+    cuerpo.marca = f.get("marca") || null;
+    cuerpo.ingredientes = f.get("ingredientes") || null;
+    const r = await fetch(`/registrar/${codigo}`, { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    const res = await r.json();
+    if (!r.ok) { alert("Revisa los valores: " + JSON.stringify(res.detail)); return; }
+    pintar(res, 0);
+    $("#resultado").insertAdjacentHTML("afterbegin", '<p class="sin-sellos">¡Gracias! El producto quedó registrado: la próxima vez aparecerá al escanearlo.</p>');
+  });
+}
+
+// ---------- Lectura del código de barras ----------
+const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e"];
+const hints = new Map();
+hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
+  ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]);
+hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+const lector = new ZXing.BrowserMultiFormatReader(hints);
+let flujo = null;
+
+function explicarErrorCamara(e) {
+  if (!window.isSecureContext) return "La cámara solo funciona si la página se abre con https://. Usa «Tomar foto» o abre el enlace https.";
+  if (e && e.name === "NotAllowedError") return "No diste permiso para usar la cámara. Actívalo en los ajustes del navegador (ícono del candado) o usa «Tomar foto».";
+  if (e && e.name === "NotFoundError") return "No se encontró una cámara en este dispositivo.";
+  return "No se pudo abrir la cámara: " + (e && e.message ? e.message : e);
+}
+
+function cerrarCamara() {
+  lector.reset();
+  if (flujo) flujo.getTracks().forEach((t) => t.stop());
+  flujo = null;
+  $("#visor").style.display = "none";
+}
+
+// 1) Escaneo en vivo: el navegador pide permiso para usar la cámara.
+$("#escanear").addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { estado(explicarErrorCamara(), true); return; }
+  estado("Pidiendo permiso para usar la cámara…");
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) { estado(explicarErrorCamara(e), true); return; }
+  const video = $("#video");
+  video.srcObject = flujo;
+  $("#visor").style.display = "block";
+  await video.play();
+  estado("Apunta al código de barras y mantenlo dentro del recuadro.");
+  if ("BarcodeDetector" in window) {               // nativo (Chrome en Android): más rápido
+    const det = new BarcodeDetector({ formats: FORMATOS });
+    const buscar = async () => {
+      if (!flujo) return;
+      const cods = await det.detect(video).catch(() => []);
+      if (cods.length) { cerrarCamara(); if (navigator.vibrate) navigator.vibrate(80); consultar(cods[0].rawValue); }
+      else requestAnimationFrame(buscar);
+    };
+    buscar();
+  } else {                                          // ZXing (iPhone, Firefox...)
+    lector.decodeFromStream(flujo, video, (res) => {
+      if (res) { cerrarCamara(); if (navigator.vibrate) navigator.vibrate(80); consultar(res.getText()); }
+    });
+  }
+});
+$("#cerrar").addEventListener("click", () => { cerrarCamara(); estado(""); });
+
+// 2) Foto: abre la cámara del celular (o la galería) y lee el código de la imagen.
+$("#foto").addEventListener("click", () => $("#archivo").click());
+$("#archivo").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  estado("Leyendo el código de barras de la foto…");
+  const url = URL.createObjectURL(f);
+  try {
+    let codigo = null;
+    if ("BarcodeDetector" in window) {
+      const cods = await new BarcodeDetector({ formats: FORMATOS }).detect(await createImageBitmap(f)).catch(() => []);
+      if (cods.length) codigo = cods[0].rawValue;
+    }
+    if (!codigo) codigo = (await lector.decodeFromImageUrl(url)).getText();
+    consultar(codigo);
+  } catch (e) {
+    estado("No encontré un código de barras en la foto. Toma la foto más de cerca, con buena luz y el código derecho.", true);
+  } finally { URL.revokeObjectURL(url); }
+});
+
+// ---------- Formulario, ejemplos y enlaces directos ----------
+$("#f").addEventListener("submit", (e) => { e.preventDefault(); consultar($("#codigo").value); });
+document.querySelectorAll(".ejemplos a").forEach((a) => a.addEventListener("click", () => consultar(a.dataset.c)));
+const inicial = new URLSearchParams(location.search).get("codigo");
+if (inicial) consultar(inicial);
+
+// ---------- PWA: instalación y funcionamiento sin conexión ----------
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+let aviso = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("#instalar").hidden = false; });
+$("#instalar").addEventListener("click", async () => {
+  if (!aviso) return;
+  aviso.prompt(); await aviso.userChoice; aviso = null; $("#instalar").hidden = true;
+});
+</script>
+</body>
+</html>
